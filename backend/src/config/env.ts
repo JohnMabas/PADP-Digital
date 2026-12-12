@@ -106,6 +106,18 @@ export const env = {
   BREVO_SENDER_EMAIL: optionalEnv('BREVO_SENDER_EMAIL'),
   BREVO_SENDER_NAME: optionalEnv('BREVO_SENDER_NAME', 'PADP Digital'),
   BREVO_REPLY_TO_EMAIL: optionalEnv('BREVO_REPLY_TO_EMAIL'),
+  BREVO_API_BASE_URL: optionalEnv('BREVO_API_BASE_URL', 'https://api.brevo.com/v3'),
+
+  // -------------------------------------------------------------------------
+  // Phase 8 — Email delivery worker and retry configuration
+  // -------------------------------------------------------------------------
+  EMAIL_MAX_RETRIES: optionalIntEnv('EMAIL_MAX_RETRIES', 3),
+  EMAIL_RETRY_BASE_DELAY_MS: optionalIntEnv('EMAIL_RETRY_BASE_DELAY_MS', 60000),
+  EMAIL_RETRY_MAX_DELAY_MS: optionalIntEnv('EMAIL_RETRY_MAX_DELAY_MS', 3600000),
+  EMAIL_WORKER_INTERVAL_MS: optionalIntEnv('EMAIL_WORKER_INTERVAL_MS', 30000),
+  EMAIL_WORKER_BATCH_SIZE: optionalIntEnv('EMAIL_WORKER_BATCH_SIZE', 20),
+  EMAIL_WORKER_ENABLED: optionalBoolEnv('EMAIL_WORKER_ENABLED', false),
+  BREVO_WEBHOOK_SECRET: optionalEnv('BREVO_WEBHOOK_SECRET'),
 
   // -------------------------------------------------------------------------
   // Google Gemini AI — optional until Phase 8

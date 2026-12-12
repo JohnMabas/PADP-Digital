@@ -148,10 +148,16 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'reports', action: 'view_institutional',  code: 'reports.view_institutional',  name: 'View institution-wide reports', description: 'View reports across all zones and departments' },
 
   // -------------------------------------------------------------------------
-  // Notifications
+  // Notifications — Phase 8
   // -------------------------------------------------------------------------
-  { module: 'notifications', action: 'view',   code: 'notifications.view',   name: 'View notifications',   description: 'View own notifications' },
-  { module: 'notifications', action: 'manage', code: 'notifications.manage', name: 'Manage notifications', description: 'Send and manage institutional notifications' },
+  { module: 'notifications', action: 'view_own',           code: 'notifications.view_own',           name: 'View own notifications',         description: 'View own in-app notifications' },
+  { module: 'notifications', action: 'mark_read',          code: 'notifications.mark_read',          name: 'Mark notifications read',        description: 'Mark own notifications as read or archived' },
+  { module: 'notifications', action: 'manage_preferences', code: 'notifications.manage_preferences', name: 'Manage notification preferences', description: 'Update own notification channel preferences' },
+  { module: 'notifications', action: 'view_all',           code: 'notifications.view_all',           name: 'View all notifications',         description: 'View any users notifications (admin)' },
+  { module: 'notifications', action: 'manage',             code: 'notifications.manage',             name: 'Manage notifications',           description: 'Create and manage institutional notifications' },
+  { module: 'notifications', action: 'admin',              code: 'notifications.admin',              name: 'Notifications admin',            description: 'Full notification system administration' },
+  { module: 'email_deliveries', action: 'view',            code: 'email_deliveries.view',            name: 'View email deliveries',          description: 'View email delivery tracking records' },
+  { module: 'email_deliveries', action: 'retry',           code: 'email_deliveries.retry',           name: 'Retry email deliveries',         description: 'Trigger manual retry of failed email deliveries' },
 
   // -------------------------------------------------------------------------
   // Customer care / support

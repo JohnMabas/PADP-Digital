@@ -11,6 +11,8 @@
     "dev": "ts-node-dev --respawn --transpile-only --exit-child src/server.ts",
     "build": "tsc --project tsconfig.json",
     "start": "node dist/server.js",
+    "worker:email": "node dist/modules/notifications/email.worker.js",
+    "worker:email:dev": "ts-node-dev --respawn --transpile-only --exit-child src/modules/notifications/email.worker.ts",
     "typecheck": "tsc --noEmit",
     "test": "jest --forceExit",
     "test:watch": "jest --watch --forceExit",
