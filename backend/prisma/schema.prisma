@@ -97,6 +97,66 @@ enum LandOwnership {
   @@map("land_ownership")
 }
 
+/// Registration status for a farmer profile.
+/// Separate from verification status (which tracks officer review).
+/// Added in Phase 5.
+enum RegistrationStatus {
+  DRAFT           // Started but not submitted
+  PENDING_REVIEW  // Submitted, awaiting officer review
+  ACTIVE          // Registration complete and approved
+  INACTIVE        // Deactivated by an authorised officer
+  FLAGGED         // Flagged for investigation (e.g. suspected duplicate)
+
+  @@map("registration_status")
+}
+
+/// Land size measurement unit for a farm record.
+/// Added in Phase 5.
+enum LandSizeUnit {
+  HECTARES
+  ACRES
+  PLOTS
+  OTHER
+
+  @@map("land_size_unit")
+}
+
+/// Broad category for a crop in the structured crop catalogue.
+/// Added in Phase 5.
+enum CropCategory {
+  CEREAL         // Maize, sorghum, millet, wheat, rice
+  LEGUME         // Beans, cowpea, groundnut, soybean
+  TUBER          // Yam, cassava, sweet potato, cocoyam
+  VEGETABLE      // Tomato, pepper, onion, leafy greens
+  FRUIT          // Mango, orange, pineapple, banana
+  CASH_CROP      // Cotton, sesame, sunflower, ginger
+  TREE_CROP      // Shea, locust bean, oil palm
+  SPICE          // Ginger, turmeric, garlic
+  OTHER
+
+  @@map("crop_category")
+}
+
+/// Match type from a duplicate farmer check.
+/// Added in Phase 5.
+enum DuplicateMatchType {
+  EXACT    // Exact match on a unique field (farmer code, national ID)
+  POSSIBLE // High-confidence fuzzy match (name + phone + community)
+  WEAK     // Low-confidence similarity (name only)
+
+  @@map("duplicate_match_type")
+}
+
+/// Review outcome for a duplicate farmer check record.
+/// Added in Phase 5.
+enum DuplicateReviewStatus {
+  PENDING              // Awaiting officer decision
+  CONFIRMED_DUPLICATE  // Officer confirmed these are the same person
+  CONFIRMED_UNIQUE     // Officer confirmed these are different people
+
+  @@map("duplicate_review_status")
+}
+
 /// Farmer group membership role.
 enum GroupMemberRole {
   MEMBER
@@ -173,6 +233,135 @@ enum BeneficiaryStatus {
   @@map("beneficiary_status")
 }
 
+// =============================================================================
+// SECTION 1c — PHASE 7 ENUMERATIONS (Programme Management)
+// =============================================================================
+
+/// Full programme lifecycle status. Added Phase 7.
+/// Richer than the Phase 2 ProgrammeStatus enum.
+/// The existing status column is kept; this is a new lifecycleStatus column.
+enum ProgrammeLifecycleStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+  ARCHIVED
+
+  @@map("programme_lifecycle_status")
+}
+
+/// Programme category. Added Phase 7.
+/// [REQUIRES PADP VALIDATION] — confirm official categories.
+enum ProgrammeCategory {
+  FARMER_TRAINING
+  AGRICULTURAL_EXTENSION
+  CROP_PRODUCTION_DEVELOPMENT
+  FARMER_EDUCATION
+  CLIMATE_SMART_AGRICULTURE
+  AGRICULTURAL_DEMONSTRATION
+  YOUTH_AGRICULTURAL_DEVELOPMENT
+  WOMEN_FARMER_DEVELOPMENT
+  COMMUNITY_AGRICULTURAL_DEVELOPMENT
+  OTHER
+
+  @@map("programme_category")
+}
+
+/// Full beneficiary lifecycle status. Added Phase 7.
+/// Richer than the Phase 2 BeneficiaryStatus enum.
+enum BeneficiaryLifecycleStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+  SUSPENDED
+
+  @@map("beneficiary_lifecycle_status")
+}
+
+/// Source through which a beneficiary was registered. Added Phase 7.
+enum RegistrationSource {
+  OFFICER_ASSISTED
+  FARMER_APPLICATION
+  ADMINISTRATIVE
+  BULK_IMPORT
+
+  @@map("registration_source")
+}
+
+/// Beneficiary eligibility evaluation result. Added Phase 7.
+enum EligibilityResult {
+  ELIGIBLE
+  INELIGIBLE
+  REQUIRES_REVIEW
+
+  @@map("eligibility_result")
+}
+
+/// Programme application lifecycle status. Added Phase 7.
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  REQUIRES_INFORMATION
+  APPROVED
+  REJECTED
+  WITHDRAWN
+
+  @@map("application_status")
+}
+
+/// Programme activity type. Added Phase 7.
+enum ActivityType {
+  FARMER_TRAINING
+  AGRICULTURAL_DEMONSTRATION
+  WORKSHOP
+  COMMUNITY_MEETING
+  FIELD_DEMONSTRATION
+  EXTENSION_SESSION
+  OTHER
+
+  @@map("activity_type")
+}
+
+/// Programme activity lifecycle status. Added Phase 7.
+enum ActivityStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+
+  @@map("activity_status")
+}
+
+/// Attendance status for a beneficiary at an activity. Added Phase 7.
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  EXCUSED
+  PENDING
+
+  @@map("attendance_status")
+}
+
+/// Category of a recorded programme outcome. Added Phase 7.
+enum OutcomeCategory {
+  TRAINING_COMPLETED
+  DEMONSTRATION_PARTICIPATION
+  PRACTICE_ADOPTION
+  ACTIVITY_COMPLETION
+  SKILL_ACQUISITION
+  OTHER
+
+  @@map("outcome_category")
+}
+
 /// In-app notification read/delivery status.
 enum NotificationStatus {
   UNREAD
@@ -221,6 +410,150 @@ enum TicketChannel {
   IN_PERSON
 
   @@map("ticket_channel")
+}
+
+// =============================================================================
+// SECTION 1b — PHASE 6 ENUMERATIONS (Extension Services)
+// =============================================================================
+
+/// Extension visit lifecycle status. Added in Phase 6.
+enum VisitStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+
+  @@map("visit_status")
+}
+
+/// Category of a field observation recorded during a visit. Added in Phase 6.
+enum ObservationCategory {
+  PEST_PROBLEM
+  CROP_DISEASE
+  SOIL_CONDITION
+  WATER_IRRIGATION
+  WEED_MANAGEMENT
+  CROP_GROWTH
+  WEATHER_CHALLENGE
+  FARM_MANAGEMENT
+  OTHER
+
+  @@map("observation_category")
+}
+
+/// Severity level of a field observation. Added in Phase 6.
+enum ObservationSeverity {
+  LOW
+  MODERATE
+  HIGH
+  CRITICAL
+
+  @@map("observation_severity")
+}
+
+/// Lifecycle status of an extension recommendation. Added in Phase 6.
+enum RecommendationStatus {
+  PROVIDED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  NOT_IMPLEMENTED
+  NEEDS_REVIEW
+
+  @@map("recommendation_status")
+}
+
+/// Category of an extension recommendation. Added in Phase 6.
+enum RecommendationCategory {
+  CROP_PRODUCTION
+  PEST_MANAGEMENT
+  DISEASE_CONTROL
+  SOIL_MANAGEMENT
+  IRRIGATION
+  FARM_MANAGEMENT
+  HARVEST_POST_HARVEST
+  OTHER
+
+  @@map("recommendation_category")
+}
+
+/// Priority level of a farmer enquiry. Added in Phase 6.
+enum EnquiryPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+
+  @@map("enquiry_priority")
+}
+
+/// Lifecycle status of a farmer enquiry. Added in Phase 6.
+enum EnquiryStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  RESPONDED
+  RESOLVED
+  CLOSED
+
+  @@map("enquiry_status")
+}
+
+/// Category of a farmer enquiry. Added in Phase 6.
+enum EnquiryCategory {
+  CROP_PRODUCTION
+  PEST_MANAGEMENT
+  PLANT_DISEASE
+  SOIL_MANAGEMENT
+  IRRIGATION
+  LIVESTOCK
+  FARM_MANAGEMENT
+  WEATHER_CHALLENGES
+  OTHER
+
+  @@map("enquiry_category")
+}
+
+/// Full advisory lifecycle status. Extends the original AdvisoryStatus. Added in Phase 6.
+/// Note: existing AdvisoryStatus enum (DRAFT/PUBLISHED/ARCHIVED) is kept for backward
+/// compatibility with Phase 2 Advisory model. New FarmerAdvisory uses this richer enum.
+enum AdvisoryLifecycleStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+
+  @@map("advisory_lifecycle_status")
+}
+
+/// Category of an agricultural advisory. Added in Phase 6.
+enum AdvisoryCategory {
+  CROP_PRODUCTION
+  PEST_DISEASE_PREVENTION
+  SOIL_MANAGEMENT
+  IRRIGATION_WATER
+  WEATHER_GUIDANCE
+  FARM_MANAGEMENT
+  HARVEST_POST_HARVEST
+  OTHER
+
+  @@map("advisory_category")
+}
+
+/// Extended follow-up status. Added in Phase 6.
+/// Extends original FollowUpStatus which only had PENDING/COMPLETED/OVERDUE/CANCELLED.
+enum ExtFollowUpStatus {
+  PENDING
+  SCHEDULED
+  COMPLETED
+  OVERDUE
+  CANCELLED
+  RESCHEDULED
+
+  @@map("ext_follow_up_status")
 }
 
 // =============================================================================
@@ -275,6 +608,40 @@ model User {
   supportTicketsAssigned SupportTicket[]       @relation("TicketAssignee")
   supportTicketsSubmitted SupportTicket[]      @relation("TicketSubmitter")
   ticketResponses       TicketResponse[]
+  /// Phase 6 — visits created by this user
+  visitsCreated         ExtensionVisit[]       @relation("VisitCreator")
+  /// Phase 6 — field observations recorded by this user
+  fieldObservations     FieldObservation[]     @relation("ObservationOfficer")
+  /// Phase 6 — extension recommendations authored by this user
+  extRecommendations    ExtensionRecommendation[] @relation("RecommendationOfficer")
+  /// Phase 6 — farmer enquiries submitted by this user
+  enquiriesSubmitted    FarmerEnquiry[]        @relation("EnquirySubmitter")
+  /// Phase 6 — farmer enquiries assigned to this user
+  enquiriesAssigned     FarmerEnquiry[]        @relation("EnquiryAssignee")
+  /// Phase 6 — enquiries responded to by this user
+  enquiriesResponded    FarmerEnquiry[]        @relation("EnquiryResponder")
+  /// Phase 6 — advisories reviewed by this user
+  advisoriesReviewed    Advisory[]             @relation("AdvisoryReviewer")
+  /// Phase 6 — extended follow-ups assigned to this user
+  extFollowUps          ExtensionFollowUp[]    @relation("ExtFollowUpOfficer")
+  /// Phase 7 — programmes submitted by this user
+  programmesSubmitted   Programme[]            @relation("ProgrammeSubmitter")
+  /// Phase 7 — programmes reviewed by this user
+  programmesReviewed    Programme[]            @relation("ProgrammeReviewer")
+  /// Phase 7 — beneficiary verification by this user
+  beneficiariesVerified ProgrammeBeneficiary[] @relation("BeneficiaryVerifier")
+  /// Phase 7 — applications submitted by this user
+  applicationsSubmitted ProgrammeApplication[] @relation("ApplicationSubmitter")
+  /// Phase 7 — applications reviewed by this user
+  applicationsReviewed  ProgrammeApplication[] @relation("ApplicationReviewer")
+  /// Phase 7 — programme activities by this user
+  programmeActivities   ProgrammeActivity[]    @relation("ActivityOfficer")
+  /// Phase 7 — attendance recorded by this user
+  attendanceRecorded    ProgrammeAttendance[]  @relation("AttendanceRecorder")
+  /// Phase 7 — outcomes recorded by this user
+  outcomesRecorded      ProgrammeOutcome[]     @relation("OutcomeRecorder")
+  /// Phase 7 — outcomes verified by this user
+  outcomesVerified      ProgrammeOutcome[]     @relation("OutcomeVerifier")
 
   @@index([email])
   @@index([phoneNumber])
@@ -407,6 +774,8 @@ model Zone {
   blocks           Block[]
   staffAssignments StaffAssignment[]
   extensionAssignments ExtensionOfficerAssignment[]
+  /// Phase 7
+  programmeTargets ProgrammeGeographicalTarget[]
 
   @@index([isActive])
   @@map("zones")
@@ -430,6 +799,8 @@ model Block {
   cells            Cell[]
   staffAssignments StaffAssignment[]
   extensionAssignments ExtensionOfficerAssignment[]
+  /// Phase 7
+  programmeTargets ProgrammeGeographicalTarget[]
 
   /// Block names must be unique within their zone
   @@unique([name, zoneId])
@@ -457,6 +828,8 @@ model Cell {
   farmers          Farmer[]
   farms            Farm[]
   farmerGroups     FarmerGroup[]
+  /// Phase 7
+  programmeTargets ProgrammeGeographicalTarget[]
 
   /// Cell names must be unique within their block
   @@unique([name, blockId])
@@ -558,6 +931,12 @@ model Farmer {
   verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
   verifiedById       String?            @map("verified_by_id")
   verifiedAt         DateTime?          @map("verified_at")
+  /// Registration workflow status — separate from officer verification status.
+  /// Added in Phase 5.
+  registrationStatus RegistrationStatus @default(PENDING_REVIEW) @map("registration_status")
+  /// Date the farmer was formally registered (may differ from createdAt for imports).
+  /// Added in Phase 5.
+  registrationDate   DateTime?          @map("registration_date")
   registeredById     String             @map("registered_by_id")
   isActive           Boolean            @default(true) @map("is_active")
   notes              String?            @map("notes")
@@ -579,6 +958,22 @@ model Farmer {
   notifications         Notification[]
   supportTickets        SupportTicket[]        @relation("FarmerTickets")
   contactGroupLeader    FarmerGroup[]          @relation("GroupContact")
+  /// Phase 5 — history of field changes on this record
+  history               FarmerHistory[]
+  /// Phase 5 — duplicate check records where this farmer is the primary
+  duplicatesAsSubject   DuplicateReview[]      @relation("DuplicateSubject")
+  /// Phase 5 — duplicate check records where this farmer is the potential match
+  duplicatesAsMatch     DuplicateReview[]      @relation("DuplicateMatch")
+  /// Phase 6 — field observations for this farmer
+  fieldObservations     FieldObservation[]
+  /// Phase 6 — extension recommendations for this farmer
+  extRecommendations    ExtensionRecommendation[]
+  /// Phase 6 — formal enquiries for this farmer
+  enquiries             FarmerEnquiry[]
+  /// Phase 6 — extended follow-ups for this farmer
+  extFollowUps          ExtensionFollowUp[]
+  /// Phase 7 — programme applications by this farmer
+  programmeApplications ProgrammeApplication[]
 
   @@index([farmerCode])
   @@index([phoneNumber])
@@ -588,6 +983,7 @@ model Farmer {
   @@index([cellId])
   @@index([villageId])
   @@index([verificationStatus])
+  @@index([registrationStatus])
   @@index([isActive])
   @@index([deletedAt])
   @@map("farmers")
@@ -600,14 +996,19 @@ model Farm {
   name            String?       @map("name")
   cellId          String?       @map("cell_id")
   villageId       String?       @map("village_id")
-  /// Size in hectares
+  /// Size in the specified unit (default: hectares). Added in Phase 5.
   landSizeHa      Decimal?      @map("land_size_ha") @db.Decimal(10, 4)
+  /// Unit for the land size value. Added in Phase 5.
+  landSizeUnit    LandSizeUnit  @default(HECTARES) @map("land_size_unit")
   landOwnership   LandOwnership @default(OWNED) @map("land_ownership")
   gpsLatitude     Decimal?      @map("gps_latitude") @db.Decimal(10, 7)
   gpsLongitude    Decimal?      @map("gps_longitude") @db.Decimal(10, 7)
   primaryCrop     String?       @map("primary_crop")
-  /// Other crops as a JSON array of strings — not queryable per crop
+  /// Other crops as a JSON array of strings — superseded by FarmCrop in Phase 5
+  /// Retained for backward compatibility and quick display.
   otherCrops      Json?         @map("other_crops")
+  /// Main farming activities on this farm (e.g. "Crop farming, Poultry"). Added in Phase 5.
+  farmingActivities String?     @map("farming_activities")
   soilType        String?       @map("soil_type")
   irrigated       Boolean       @default(false) @map("irrigated")
   description     String?       @map("description")
@@ -620,6 +1021,12 @@ model Farm {
   village Village? @relation(fields: [villageId], references: [id], onDelete: SetNull)
 
   extensionVisits ExtensionVisit[]
+  /// Phase 5 — structured crop associations
+  farmCrops       FarmCrop[]
+  /// Phase 6 — field observations on this farm
+  fieldObservations FieldObservation[]
+  /// Phase 6 — enquiries related to this farm
+  enquiries       FarmerEnquiry[]
 
   @@index([farmerId])
   @@index([cellId])
@@ -657,14 +1064,16 @@ model FarmerGroup {
 /// A farmer may belong to multiple groups.
 /// A farmer may not appear twice in the same group while both are active.
 model FarmerGroupMember {
-  id        String          @id @default(uuid())
-  groupId   String          @map("group_id")
-  farmerId  String          @map("farmer_id")
-  role      GroupMemberRole @default(MEMBER) @map("role")
-  joinedAt  DateTime        @default(now()) @map("joined_at")
-  leftAt    DateTime?       @map("left_at")
-  createdAt DateTime        @default(now()) @map("created_at")
-  updatedAt DateTime        @updatedAt @map("updated_at")
+  id          String          @id @default(uuid())
+  groupId     String          @map("group_id")
+  farmerId    String          @map("farmer_id")
+  role        GroupMemberRole @default(MEMBER) @map("role")
+  joinedAt    DateTime        @default(now()) @map("joined_at")
+  leftAt      DateTime?       @map("left_at")
+  /// Officer who added this farmer to the group. Added in Phase 5.
+  createdById String?         @map("created_by_id")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
 
   group  FarmerGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
   farmer Farmer      @relation(fields: [farmerId], references: [id], onDelete: Restrict)
@@ -672,6 +1081,117 @@ model FarmerGroupMember {
   @@index([groupId])
   @@index([farmerId])
   @@map("farmer_group_members")
+}
+
+// =============================================================================
+// SECTION 4b — CROP CATALOGUE AND FARM-CROP ASSOCIATIONS (Phase 5)
+// =============================================================================
+
+/// Structured crop catalogue entry.
+/// Provides consistent crop names and categories across the platform.
+/// Added in Phase 5.
+model Crop {
+  id          String       @id @default(uuid())
+  name        String       @unique @map("name")
+  /// Short code for quick lookup (e.g. "MAIZE", "TOMATO")
+  code        String       @unique @map("code")
+  category    CropCategory @map("category")
+  description String?      @map("description")
+  isActive    Boolean      @default(true) @map("is_active")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  farmCrops FarmCrop[]
+
+  @@index([category])
+  @@index([isActive])
+  @@map("crops")
+}
+
+/// Associates a crop from the catalogue with a specific farm.
+/// A farm may cultivate multiple crops; a crop may appear on many farms.
+/// Added in Phase 5.
+model FarmCrop {
+  id                String    @id @default(uuid())
+  farmId            String    @map("farm_id")
+  cropId            String    @map("crop_id")
+  /// Area actually cultivated for this crop on this farm (optional)
+  cultivatedAreaHa  Decimal?  @map("cultivated_area_ha") @db.Decimal(10, 4)
+  /// Area unit — matches the farm's land size unit preference
+  areaUnit          LandSizeUnit @default(HECTARES) @map("area_unit")
+  plantingSeason    String?   @map("planting_season")
+  productionPeriod  String?   @map("production_period")
+  notes             String?   @map("notes")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  crop Crop @relation(fields: [cropId], references: [id], onDelete: Restrict)
+
+  /// A farm can only have one entry per crop
+  @@unique([farmId, cropId])
+  @@index([farmId])
+  @@index([cropId])
+  @@map("farm_crops")
+}
+
+// =============================================================================
+// SECTION 4c — FARMER HISTORY AND DUPLICATE REVIEW (Phase 5)
+// =============================================================================
+
+/// Audit trail of field-level changes to a farmer's profile.
+/// Created whenever significant fields on a Farmer record are updated.
+/// Records are immutable — never update or delete.
+/// Added in Phase 5.
+model FarmerHistory {
+  id             String   @id @default(uuid())
+  farmerId       String   @map("farmer_id")
+  changedById    String   @map("changed_by_id")
+  /// JSON array of field names that changed, e.g. ["firstName","phoneNumber"]
+  changedFields  Json     @map("changed_fields")
+  /// JSON object with the previous values of the changed fields — no PII in audit logs
+  previousValues Json     @map("previous_values")
+  /// Brief reason for the change recorded by the officer
+  changeReason   String?  @map("change_reason")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  farmer    Farmer @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+
+  @@index([farmerId])
+  @@index([changedById])
+  @@index([createdAt])
+  @@map("farmer_history")
+}
+
+/// Records the outcome of a duplicate farmer check requiring officer review.
+/// Created when registration detects a possible or exact match.
+/// Officers review and record their decision.
+/// Added in Phase 5.
+model DuplicateReview {
+  id               String                @id @default(uuid())
+  /// The new/incoming farmer whose registration triggered the check
+  farmerId         String                @map("farmer_id")
+  /// The existing farmer record that may be a duplicate
+  matchedFarmerId  String                @map("matched_farmer_id")
+  matchType        DuplicateMatchType    @map("match_type")
+  /// Fields that matched (JSON array, e.g. ["phoneNumber","firstName"])
+  matchedFields    Json?                 @map("matched_fields")
+  status           DuplicateReviewStatus @default(PENDING) @map("status")
+  reviewedById     String?               @map("reviewed_by_id")
+  reviewedAt       DateTime?             @map("reviewed_at")
+  /// Officer notes on their decision
+  notes            String?               @map("notes")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+
+  farmer        Farmer  @relation("DuplicateSubject", fields: [farmerId], references: [id], onDelete: Restrict)
+  matchedFarmer Farmer  @relation("DuplicateMatch", fields: [matchedFarmerId], references: [id], onDelete: Restrict)
+
+  @@index([farmerId])
+  @@index([matchedFarmerId])
+  @@index([status])
+  @@index([matchType])
+  @@map("duplicate_reviews")
 }
 
 // =============================================================================
@@ -706,30 +1226,59 @@ model ExtensionOfficerAssignment {
 
 /// A recorded field visit by an extension officer to a farmer.
 model ExtensionVisit {
-  id                String    @id @default(uuid())
-  officerId         String    @map("officer_id")
-  farmerId          String    @map("farmer_id")
-  farmId            String?   @map("farm_id")
-  visitDate         DateTime  @map("visit_date")
-  visitType         VisitType @default(SCHEDULED) @map("visit_type")
-  purposeNotes      String?   @map("purpose_notes")
-  observations      String?   @map("observations")
-  weatherConditions String?   @map("weather_conditions")
-  gpsLatitude       Decimal?  @map("gps_latitude") @db.Decimal(10, 7)
-  gpsLongitude      Decimal?  @map("gps_longitude") @db.Decimal(10, 7)
-  createdAt         DateTime  @default(now()) @map("created_at")
-  updatedAt         DateTime  @updatedAt @map("updated_at")
+  id                   String      @id @default(uuid())
+  /// System-generated unique reference. Format: PADP-VIS-XXXXXXXX. Added Phase 6.
+  visitReference       String      @unique @map("visit_reference")
+  officerId            String      @map("officer_id")
+  /// Officer who created this visit record (may differ from officerId). Added Phase 6.
+  createdById          String      @map("created_by_id")
+  farmerId             String      @map("farmer_id")
+  farmId               String?     @map("farm_id")
+  visitDate            DateTime    @map("visit_date")
+  visitType            VisitType   @default(SCHEDULED) @map("visit_type")
+  /// Phase 6: full visit lifecycle status
+  visitStatus          VisitStatus @default(PLANNED) @map("visit_status")
+  purposeNotes         String?     @map("purpose_notes")
+  /// Phase 6: agricultural activities discussed during the visit
+  activitiesDiscussed  String?     @map("activities_discussed")
+  /// Phase 6: challenges reported by the farmer
+  farmerChallenges     String?     @map("farmer_challenges")
+  observations         String?     @map("observations")
+  /// Phase 6: crops observed in the field
+  cropsObserved        String?     @map("crops_observed")
+  /// Phase 6: general farm condition assessment
+  farmCondition        String?     @map("farm_condition")
+  /// Phase 6: specific problems identified
+  problemsIdentified   String?     @map("problems_identified")
+  /// Phase 6: additional remarks
+  remarks              String?     @map("remarks")
+  weatherConditions    String?     @map("weather_conditions")
+  gpsLatitude          Decimal?    @map("gps_latitude") @db.Decimal(10, 7)
+  gpsLongitude         Decimal?    @map("gps_longitude") @db.Decimal(10, 7)
+  /// Phase 6: original date if visit was rescheduled
+  originalVisitDate    DateTime?   @map("original_visit_date")
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
 
-  officer         User                  @relation("VisitOfficer", fields: [officerId], references: [id], onDelete: Restrict)
-  farmer          Farmer                @relation(fields: [farmerId], references: [id], onDelete: Restrict)
-  farm            Farm?                 @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  officer         User                    @relation("VisitOfficer", fields: [officerId], references: [id], onDelete: Restrict)
+  createdBy       User                    @relation("VisitCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  farmer          Farmer                  @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  farm            Farm?                   @relation(fields: [farmId], references: [id], onDelete: SetNull)
   recommendations VisitRecommendation[]
   followUps       FollowUp[]
+  /// Phase 6 — structured observations recorded during the visit
+  fieldObservations   FieldObservation[]
+  /// Phase 6 — extension recommendations with richer workflow
+  extRecommendations  ExtensionRecommendation[]
+  /// Phase 6 — extended follow-ups
+  extFollowUps        ExtensionFollowUp[]
 
+  @@index([visitReference])
   @@index([officerId])
   @@index([farmerId])
   @@index([farmId])
   @@index([visitDate])
+  @@index([visitStatus])
   @@map("extension_visits")
 }
 
@@ -805,8 +1354,11 @@ model FarmerQuery {
 }
 
 /// Agricultural advisory content published by extension staff.
+/// Extended in Phase 6 with approval workflow, categories and richer metadata.
 model Advisory {
   id          String         @id @default(uuid())
+  /// System-generated unique reference. Added Phase 6.
+  advisoryRef String?        @unique @map("advisory_ref")
   authorId    String         @map("author_id")
   title       String         @map("title")
   /// URL-friendly slug — unique across all advisories
@@ -814,21 +1366,228 @@ model Advisory {
   content     String         @map("content")
   language    String         @default("en") @map("language")
   topic       String?        @map("topic")
+  /// Phase 6: structured category
+  category    AdvisoryCategory? @map("category")
   targetCrop  String?        @map("target_crop")
   /// JSON array of zone IDs — empty array means applicable to all zones
   targetZones Json?          @map("target_zones")
+  /// Phase 6: target audience description
+  targetAudience String?     @map("target_audience")
+  /// Phase 6: optional media/image URL (Cloudinary Phase 10)
+  mediaUrl    String?        @map("media_url")
   status      AdvisoryStatus @default(DRAFT) @map("status")
+  /// Phase 6: richer lifecycle status (replaces status for new workflow)
+  lifecycleStatus AdvisoryLifecycleStatus @default(DRAFT) @map("lifecycle_status")
   publishedAt DateTime?      @map("published_at")
+  /// Phase 6: expiry date
+  expiresAt   DateTime?      @map("expires_at")
+  /// Phase 6: reviewer who approved/rejected
+  reviewedById String?       @map("reviewed_by_id")
+  reviewedAt  DateTime?      @map("reviewed_at")
+  /// Phase 6: reason for rejection
+  rejectionReason String?    @map("rejection_reason")
   createdAt   DateTime       @default(now()) @map("created_at")
   updatedAt   DateTime       @updatedAt @map("updated_at")
 
-  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  author   User  @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  reviewer User? @relation("AdvisoryReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@index([authorId])
+  @@index([reviewedById])
   @@index([status])
+  @@index([lifecycleStatus])
   @@index([publishedAt])
+  @@index([expiresAt])
   @@index([language])
   @@map("advisories")
+}
+
+// =============================================================================
+// SECTION 5b — PHASE 6 EXTENSION MODELS
+// =============================================================================
+
+/// A structured field observation recorded during an extension visit.
+/// Added in Phase 6.
+model FieldObservation {
+  id           String              @id @default(uuid())
+  visitId      String              @map("visit_id")
+  farmerId     String              @map("farmer_id")
+  farmId       String?             @map("farm_id")
+  officerId    String              @map("officer_id")
+  category     ObservationCategory @map("category")
+  description  String              @map("description")
+  cropInvolved String?             @map("crop_involved")
+  severity     ObservationSeverity? @map("severity")
+  observedAt   DateTime            @default(now()) @map("observed_at")
+  imageUrl     String?             @map("image_url")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  visit   ExtensionVisit @relation(fields: [visitId], references: [id], onDelete: Restrict)
+  farmer  Farmer         @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  farm    Farm?          @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  officer User           @relation("ObservationOfficer", fields: [officerId], references: [id], onDelete: Restrict)
+
+  /// Phase 6 — recommendations triggered by this observation
+  recommendations ExtensionRecommendation[]
+  /// Phase 6 — follow-ups triggered by this observation
+  extFollowUps    ExtensionFollowUp[]
+
+  @@index([visitId])
+  @@index([farmerId])
+  @@index([farmId])
+  @@index([officerId])
+  @@index([category])
+  @@index([observedAt])
+  @@map("field_observations")
+}
+
+/// A structured recommendation from an extension officer to a farmer.
+/// More complete than VisitRecommendation (Phase 2). Added in Phase 6.
+model ExtensionRecommendation {
+  id                 String                 @id @default(uuid())
+  /// System-generated reference. Format: PADP-REC-XXXXXXXX
+  recommendationRef  String                 @unique @map("recommendation_ref")
+  visitId            String?                @map("visit_id")
+  observationId      String?                @map("observation_id")
+  enquiryId          String?                @map("enquiry_id")
+  farmerId           String                 @map("farmer_id")
+  officerId          String                 @map("officer_id")
+  category           RecommendationCategory @default(CROP_PRODUCTION) @map("category")
+  title              String                 @map("title")
+  recommendation     String                 @map("recommendation")
+  status             RecommendationStatus   @default(PROVIDED) @map("status")
+  expectedActionDate DateTime?              @map("expected_action_date")
+  completedAt        DateTime?              @map("completed_at")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+
+  visit       ExtensionVisit?   @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  observation FieldObservation? @relation(fields: [observationId], references: [id], onDelete: SetNull)
+  enquiry     FarmerEnquiry?    @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  farmer      Farmer            @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  officer     User              @relation("RecommendationOfficer", fields: [officerId], references: [id], onDelete: Restrict)
+
+  /// Phase 6 — follow-ups triggered by this recommendation
+  extFollowUps  ExtensionFollowUp[]
+
+  @@index([recommendationRef])
+  @@index([visitId])
+  @@index([observationId])
+  @@index([enquiryId])
+  @@index([farmerId])
+  @@index([officerId])
+  @@index([status])
+  @@map("extension_recommendations")
+}
+
+/// A formal agricultural enquiry submitted on behalf of a farmer.
+/// Richer than FarmerQuery (Phase 2) — full workflow with assignment history.
+/// Added in Phase 6.
+model FarmerEnquiry {
+  id              String          @id @default(uuid())
+  /// System-generated reference. Format: PADP-ENQ-XXXXXXXX
+  enquiryRef      String          @unique @map("enquiry_ref")
+  farmerId        String          @map("farmer_id")
+  farmId          String?         @map("farm_id")
+  /// Staff member who submitted on behalf of the farmer
+  submittedById   String          @map("submitted_by_id")
+  assignedToId    String?         @map("assigned_to_id")
+  subject         String          @map("subject")
+  description     String          @map("description")
+  category        EnquiryCategory @default(CROP_PRODUCTION) @map("category")
+  priority        EnquiryPriority @default(NORMAL) @map("priority")
+  status          EnquiryStatus   @default(OPEN) @map("status")
+  responseText    String?         @map("response_text")
+  responseById    String?         @map("response_by_id")
+  responseAt      DateTime?       @map("response_at")
+  resolutionNotes String?         @map("resolution_notes")
+  resolvedAt      DateTime?       @map("resolved_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  farmer      Farmer  @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  farm        Farm?   @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  submittedBy User    @relation("EnquirySubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  assignedTo  User?   @relation("EnquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  responseBy  User?   @relation("EnquiryResponder", fields: [responseById], references: [id], onDelete: SetNull)
+
+  assignmentHistory   EnquiryAssignmentHistory[]
+  recommendations     ExtensionRecommendation[]
+  extFollowUps        ExtensionFollowUp[]
+
+  @@index([enquiryRef])
+  @@index([farmerId])
+  @@index([farmId])
+  @@index([submittedById])
+  @@index([assignedToId])
+  @@index([status])
+  @@index([priority])
+  @@index([category])
+  @@index([createdAt])
+  @@map("farmer_enquiries")
+}
+
+/// Tracks the reassignment history of a farmer enquiry.
+/// Immutable — rows are never updated or deleted.
+/// Added in Phase 6.
+model EnquiryAssignmentHistory {
+  id             String    @id @default(uuid())
+  enquiryId      String    @map("enquiry_id")
+  fromOfficerId  String?   @map("from_officer_id")
+  toOfficerId    String    @map("to_officer_id")
+  assignedById   String    @map("assigned_by_id")
+  assignedAt     DateTime  @default(now()) @map("assigned_at")
+  notes          String?   @map("notes")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  enquiry    FarmerEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Restrict)
+
+  @@index([enquiryId])
+  @@index([toOfficerId])
+  @@index([assignedAt])
+  @@map("enquiry_assignment_history")
+}
+
+/// Extended follow-up system for Phase 6 — richer than the Phase 2 FollowUp model.
+/// Can originate from a visit, observation, recommendation, or enquiry.
+/// Added in Phase 6.
+model ExtensionFollowUp {
+  id                  String             @id @default(uuid())
+  /// System-generated reference. Format: PADP-FUP-XXXXXXXX
+  followUpRef         String             @unique @map("follow_up_ref")
+  farmerId            String             @map("farmer_id")
+  visitId             String?            @map("visit_id")
+  observationId       String?            @map("observation_id")
+  recommendationId    String?            @map("recommendation_id")
+  enquiryId           String?            @map("enquiry_id")
+  officerId           String             @map("officer_id")
+  scheduledDate       DateTime           @map("scheduled_date")
+  /// Purpose / agenda for the follow-up
+  purpose             String?            @map("purpose")
+  status              ExtFollowUpStatus  @default(PENDING) @map("status")
+  notes               String?            @map("notes")
+  outcome             String?            @map("outcome")
+  completedAt         DateTime?          @map("completed_at")
+  /// Previous scheduled date, preserved on reschedule
+  previousScheduledDate DateTime?        @map("previous_scheduled_date")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  farmer         Farmer                   @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  visit          ExtensionVisit?          @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  observation    FieldObservation?        @relation(fields: [observationId], references: [id], onDelete: SetNull)
+  recommendation ExtensionRecommendation? @relation(fields: [recommendationId], references: [id], onDelete: SetNull)
+  enquiry        FarmerEnquiry?           @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  officer        User                     @relation("ExtFollowUpOfficer", fields: [officerId], references: [id], onDelete: Restrict)
+
+  @@index([followUpRef])
+  @@index([farmerId])
+  @@index([visitId])
+  @@index([officerId])
+  @@index([status])
+  @@index([scheduledDate])
+  @@map("extension_follow_ups")
 }
 
 // =============================================================================
@@ -836,43 +1595,98 @@ model Advisory {
 // =============================================================================
 
 /// An institutional programme or intervention managed by PADP.
+/// Extended in Phase 7 with approval workflow, eligibility, applications.
 model Programme {
   id            String          @id @default(uuid())
+  /// System-generated reference. Format: PADP-PRG-XXXXXXXX. Added Phase 7.
+  programmeRef  String?         @unique @map("programme_ref")
   name          String          @map("name")
   code          String          @unique @map("code")
   description   String?         @map("description")
+  /// Phase 7: structured objectives text
+  objectives    String?         @map("objectives")
   programmeType String?         @map("programme_type")
+  /// Phase 7: structured category
+  category      ProgrammeCategory? @map("category")
   startDate     DateTime?       @map("start_date")
   endDate       DateTime?       @map("end_date")
+  /// Legacy status (Phase 2) — kept for backward compat
   status        ProgrammeStatus @default(DRAFT) @map("status")
+  /// Phase 7: richer lifecycle status
+  lifecycleStatus ProgrammeLifecycleStatus @default(DRAFT) @map("lifecycle_status")
   departmentId  String?         @map("department_id")
   managerId     String          @map("manager_id")
-  /// JSON array of zone IDs this programme targets — empty = all zones
+  /// JSON array of zone IDs this programme targets — superseded by ProgrammeGeographicalTarget in Phase 7
   targetZones   Json?           @map("target_zones")
+  /// Phase 7: target number of beneficiaries
+  targetBeneficiaryCount Int?   @map("target_beneficiary_count")
+  /// Phase 7: implementation notes
+  implementationNotes String?   @map("implementation_notes")
+  /// Phase 7: monitoring requirements
+  monitoringRequirements String? @map("monitoring_requirements")
+  /// Phase 7: expected outcomes
+  expectedOutcomes String?      @map("expected_outcomes")
+  /// Phase 7: whether applications are currently open
+  applicationsOpen Boolean      @default(false) @map("applications_open")
+  applicationOpenDate DateTime? @map("application_open_date")
+  applicationCloseDate DateTime? @map("application_close_date")
+  /// Phase 7: approval workflow fields
+  submittedById String?          @map("submitted_by_id")
+  submittedAt   DateTime?        @map("submitted_at")
+  reviewedById  String?          @map("reviewed_by_id")
+  reviewedAt    DateTime?        @map("reviewed_at")
+  rejectionReason String?        @map("rejection_reason")
   notes         String?         @map("notes")
   createdAt     DateTime        @default(now()) @map("created_at")
   updatedAt     DateTime        @updatedAt @map("updated_at")
 
   department   Department?            @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   manager      User                   @relation("ProgrammeManager", fields: [managerId], references: [id], onDelete: Restrict)
+  submittedBy  User?                  @relation("ProgrammeSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  reviewedBy   User?                  @relation("ProgrammeReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   beneficiaries ProgrammeBeneficiary[]
 
+  /// Phase 7 relations
+  geographicalTargets  ProgrammeGeographicalTarget[]
+  eligibilityCriteria  ProgrammeEligibilityCriteria[]
+  applications         ProgrammeApplication[]
+  approvalHistory      ProgrammeApprovalHistory[]
+  activities           ProgrammeActivity[]
+
   @@index([status])
+  @@index([lifecycleStatus])
   @@index([departmentId])
   @@index([managerId])
   @@index([startDate])
+  @@index([programmeRef])
   @@map("programmes")
 }
 
 /// Records a farmer's enrolment in a programme.
-/// One farmer may not be enrolled more than once per programme.
+/// Extended in Phase 7 with beneficiary reference, eligibility, verification.
 model ProgrammeBeneficiary {
   id           String            @id @default(uuid())
+  /// System-generated reference. Format: PADP-BEN-XXXXXXXX. Added Phase 7.
+  beneficiaryRef String?         @unique @map("beneficiary_ref")
   programmeId  String            @map("programme_id")
   farmerId     String            @map("farmer_id")
+  /// Optional link to the application that created this beneficiary record
+  applicationId String?         @unique @map("application_id")
+  /// Legacy status (Phase 2) — kept for backward compat
   status       BeneficiaryStatus @default(ACTIVE) @map("status")
+  /// Phase 7: richer lifecycle status
+  lifecycleStatus BeneficiaryLifecycleStatus @default(PENDING) @map("lifecycle_status")
+  /// Phase 7: eligibility evaluation result
+  eligibilityStatus EligibilityResult? @map("eligibility_status")
+  /// Phase 7: how the beneficiary was registered
+  registrationSource RegistrationSource @default(OFFICER_ASSISTED) @map("registration_source")
   enrolledAt   DateTime          @default(now()) @map("enrolled_at")
   enrolledById String            @map("enrolled_by_id")
+  /// Phase 7: verification workflow
+  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
+  verifiedById  String?          @map("verified_by_id")
+  verifiedAt    DateTime?        @map("verified_at")
+  rejectionReason String?        @map("rejection_reason")
   notes        String?           @map("notes")
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @updatedAt @map("updated_at")
@@ -880,13 +1694,233 @@ model ProgrammeBeneficiary {
   programme  Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
   farmer     Farmer    @relation(fields: [farmerId], references: [id], onDelete: Restrict)
   enrolledBy User      @relation("EnrolledBy", fields: [enrolledById], references: [id], onDelete: Restrict)
+  verifiedBy User?     @relation("BeneficiaryVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  application ProgrammeApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
 
-  /// One active enrolment per farmer per programme
+  /// Phase 7 relations
+  verificationHistory BeneficiaryVerificationHistory[]
+  attendance          ProgrammeAttendance[]
+  outcomes            ProgrammeOutcome[]
+
+  /// One enrolment per farmer per programme
   @@unique([programmeId, farmerId])
   @@index([programmeId])
   @@index([farmerId])
   @@index([status])
+  @@index([lifecycleStatus])
+  @@index([verificationStatus])
   @@map("programme_beneficiaries")
+}
+
+// =============================================================================
+// SECTION 6b — PHASE 7 PROGRAMME MODELS
+// =============================================================================
+
+/// A specific geographical area targeted by a programme.
+/// Replaces the JSON targetZones field for structured queries. Added Phase 7.
+model ProgrammeGeographicalTarget {
+  id          String   @id @default(uuid())
+  programmeId String   @map("programme_id")
+  zoneId      String?  @map("zone_id")
+  blockId     String?  @map("block_id")
+  cellId      String?  @map("cell_id")
+  villageId   String?  @map("village_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  zone      Zone?     @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  block     Block?    @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  cell      Cell?     @relation(fields: [cellId], references: [id], onDelete: SetNull)
+
+  @@index([programmeId])
+  @@index([zoneId])
+  @@index([blockId])
+  @@index([cellId])
+  @@map("programme_geographical_targets")
+}
+
+/// Configurable eligibility criteria for a programme.
+/// Stored as structured fields where possible. Added Phase 7.
+model ProgrammeEligibilityCriteria {
+  id                      String    @id @default(uuid())
+  programmeId             String    @unique @map("programme_id")
+  /// Require verified farmer profile?
+  requireVerifiedFarmer   Boolean   @default(false) @map("require_verified_farmer")
+  /// Minimum farm size in hectares (null = no requirement)
+  minFarmSizeHa           Decimal?  @map("min_farm_size_ha") @db.Decimal(10, 4)
+  maxFarmSizeHa           Decimal?  @map("max_farm_size_ha") @db.Decimal(10, 4)
+  /// JSON array of required zone IDs (null = any zone)
+  requiredZoneIds         Json?     @map("required_zone_ids")
+  /// JSON array of required cell IDs (null = any cell)
+  requiredCellIds         Json?     @map("required_cell_ids")
+  /// JSON array of crop codes that make a farmer eligible (null = any crop)
+  requiredCropCodes       Json?     @map("required_crop_codes")
+  /// JSON array of farmer group IDs required (null = no group required)
+  requiredGroupIds        Json?     @map("required_group_ids")
+  /// Free-text additional requirements
+  additionalRequirements  String?   @map("additional_requirements")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+
+  @@map("programme_eligibility_criteria")
+}
+
+/// Approval event in a programme's review lifecycle. Immutable. Added Phase 7.
+model ProgrammeApprovalHistory {
+  id             String   @id @default(uuid())
+  programmeId    String   @map("programme_id")
+  actorId        String   @map("actor_id")
+  action         String   @map("action") // SUBMITTED, APPROVED, REJECTED, ACTIVATED, PAUSED, COMPLETED, ARCHIVED
+  fromStatus     String   @map("from_status")
+  toStatus       String   @map("to_status")
+  notes          String?  @map("notes")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+
+  @@index([programmeId])
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("programme_approval_history")
+}
+
+/// A beneficiary application for a programme. Added Phase 7.
+model ProgrammeApplication {
+  id              String            @id @default(uuid())
+  /// Format: PADP-APP-XXXXXXXX
+  applicationRef  String            @unique @map("application_ref")
+  programmeId     String            @map("programme_id")
+  farmerId        String            @map("farmer_id")
+  submittedById   String            @map("submitted_by_id")
+  status          ApplicationStatus @default(DRAFT) @map("status")
+  eligibilityResult EligibilityResult? @map("eligibility_result")
+  eligibilityNotes  String?         @map("eligibility_notes")
+  /// JSON object: application form responses
+  responses       Json?             @map("responses")
+  reviewedById    String?           @map("reviewed_by_id")
+  reviewedAt      DateTime?         @map("reviewed_at")
+  decisionReason  String?           @map("decision_reason")
+  submittedAt     DateTime?         @map("submitted_at")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  programme    Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  farmer       Farmer    @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  submittedBy  User      @relation("ApplicationSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  reviewedBy   User?     @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  /// One active application per farmer per programme (allow multiple if one is WITHDRAWN/REJECTED)
+  beneficiary  ProgrammeBeneficiary?
+
+  @@index([applicationRef])
+  @@index([programmeId])
+  @@index([farmerId])
+  @@index([submittedById])
+  @@index([status])
+  @@index([createdAt])
+  @@map("programme_applications")
+}
+
+/// Immutable record of a beneficiary verification decision. Added Phase 7.
+model BeneficiaryVerificationHistory {
+  id             String   @id @default(uuid())
+  beneficiaryId  String   @map("beneficiary_id")
+  actorId        String   @map("actor_id")
+  decision       String   @map("decision") // VERIFIED, REJECTED, REQUIRES_CORRECTION
+  notes          String?  @map("notes")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  beneficiary ProgrammeBeneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+
+  @@index([beneficiaryId])
+  @@index([createdAt])
+  @@map("beneficiary_verification_history")
+}
+
+/// A programme activity — training, demonstration, etc. Added Phase 7.
+model ProgrammeActivity {
+  id              String         @id @default(uuid())
+  programmeId     String         @map("programme_id")
+  title           String         @map("title")
+  description     String?        @map("description")
+  activityType    ActivityType   @default(OTHER) @map("activity_type")
+  status          ActivityStatus @default(PLANNED) @map("status")
+  scheduledDate   DateTime       @map("scheduled_date")
+  actualDate      DateTime?      @map("actual_date")
+  location        String?        @map("location")
+  officerId       String         @map("officer_id")
+  notes           String?        @map("notes")
+  outcomes        String?        @map("outcomes")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  programme Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  officer   User      @relation("ActivityOfficer", fields: [officerId], references: [id], onDelete: Restrict)
+
+  attendance      ProgrammeAttendance[]
+  programmeOutcomes ProgrammeOutcome[]
+
+  @@index([programmeId])
+  @@index([officerId])
+  @@index([status])
+  @@index([scheduledDate])
+  @@map("programme_activities")
+}
+
+/// Attendance record for a beneficiary at an activity. Added Phase 7.
+model ProgrammeAttendance {
+  id             String           @id @default(uuid())
+  activityId     String           @map("activity_id")
+  beneficiaryId  String           @map("beneficiary_id")
+  status         AttendanceStatus @default(PENDING) @map("status")
+  attendanceDate DateTime?        @map("attendance_date")
+  recordedById   String           @map("recorded_by_id")
+  notes          String?          @map("notes")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  activity     ProgrammeActivity    @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  beneficiary  ProgrammeBeneficiary @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  recordedBy   User                 @relation("AttendanceRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  /// One attendance record per beneficiary per activity
+  @@unique([activityId, beneficiaryId])
+  @@index([activityId])
+  @@index([beneficiaryId])
+  @@index([status])
+  @@map("programme_attendance")
+}
+
+/// A recorded outcome for a programme beneficiary. Added Phase 7.
+model ProgrammeOutcome {
+  id             String          @id @default(uuid())
+  programmeId    String          @map("programme_id")
+  beneficiaryId  String          @map("beneficiary_id")
+  activityId     String?         @map("activity_id")
+  category       OutcomeCategory @default(OTHER) @map("category")
+  description    String          @map("description")
+  outcomeDate    DateTime        @map("outcome_date")
+  recordedById   String          @map("recorded_by_id")
+  /// Is this outcome independently verified?
+  isVerified     Boolean         @default(false) @map("is_verified")
+  verifiedById   String?         @map("verified_by_id")
+  evidenceRef    String?         @map("evidence_ref")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  beneficiary ProgrammeBeneficiary  @relation(fields: [beneficiaryId], references: [id], onDelete: Restrict)
+  activity    ProgrammeActivity?    @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  recordedBy  User                  @relation("OutcomeRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  verifiedBy  User?                 @relation("OutcomeVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([programmeId])
+  @@index([beneficiaryId])
+  @@index([activityId])
+  @@index([recordedById])
+  @@index([outcomeDate])
+  @@map("programme_outcomes")
 }
 
 // =============================================================================
