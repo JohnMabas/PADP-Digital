@@ -370,6 +370,43 @@ export async function transitionProgrammeStatus(
     return p;
   });
 
+  // Fire-and-forget notifications after programme transitions
+  if (targetStatus === 'APPROVED' || isRejection) {
+    void (async () => {
+      try {
+        const manager = await prisma.user.findUnique({
+          where: { id: existing.managerId },
+          select: { email: true, fullName: true },
+        });
+        if (manager?.email) {
+          const { notifyProgrammeApproved, notifyProgrammeRejected } = await import('../notifications/notification.service');
+          if (targetStatus === 'APPROVED') {
+            await notifyProgrammeApproved({
+              managerUserId: existing.managerId,
+              managerEmail: manager.email,
+              managerName: manager.fullName,
+              programmeName: existing.name,
+              programmeRef: existing.programmeRef ?? programmeId,
+              programmeId,
+            });
+          } else {
+            await notifyProgrammeRejected({
+              managerUserId: existing.managerId,
+              managerEmail: manager.email,
+              managerName: manager.fullName,
+              programmeName: existing.name,
+              programmeRef: existing.programmeRef ?? programmeId,
+              rejectionReason: rejectionReason ?? 'No reason provided',
+              programmeId,
+            });
+          }
+        }
+      } catch (e) {
+        svcLog.error({ e }, 'Notification error after programme transition — ignored');
+      }
+    })();
+  }
+
   return updated;
 }
 

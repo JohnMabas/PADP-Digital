@@ -177,6 +177,27 @@ export async function reviewApplication(
     return app;
   });
 
+  // Fire-and-forget notification after application decision
+  if (decision === 'APPROVED' || decision === 'REJECTED') {
+    void (async () => {
+      try {
+        const prog = await prisma.programme.findUnique({ where: { id: existing.programmeId }, select: { name: true } });
+        const farmer = await prisma.farmer.findUnique({ where: { id: existing.farmerId }, select: { email: true, firstName: true, lastName: true } });
+        const beneficiaryRef = decision === 'APPROVED'
+          ? await prisma.programmeBeneficiary.findFirst({ where: { applicationId }, select: { beneficiaryRef: true } }).then((b) => b?.beneficiaryRef ?? null)
+          : null;
+        if (farmer?.email) {
+          const { notifyApplicationApproved, notifyApplicationRejected } = await import('../notifications/notification.service');
+          if (decision === 'APPROVED') {
+            await notifyApplicationApproved({ recipientEmail: farmer.email, recipientName: `${farmer.firstName} ${farmer.lastName}`, applicationRef: existing.applicationRef, programmeName: prog?.name ?? '', beneficiaryRef, applicationId });
+          } else {
+            await notifyApplicationRejected({ recipientEmail: farmer.email, recipientName: `${farmer.firstName} ${farmer.lastName}`, applicationRef: existing.applicationRef, programmeName: prog?.name ?? '', reason: decisionReason ?? 'No reason provided', applicationId });
+          }
+        }
+      } catch (_e) { /* notification failure must not affect the response */ }
+    })();
+  }
+
   return updated;
 }
 

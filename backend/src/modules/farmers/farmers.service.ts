@@ -669,6 +669,44 @@ export async function verifyFarmer(
     return updated;
   });
 
+  // Fire-and-forget notification — does not block or fail the response
+  void (async () => {
+    try {
+      const verifier = await prisma.user.findUnique({
+        where: { id: verifiedById },
+        select: { email: true, fullName: true },
+      });
+      if (verifier?.email) {
+        const { notifyFarmerVerificationApproved, notifyFarmerVerificationRejected } = await import('../notifications/notification.service');
+        const f = farmer as { farmerCode: string; firstName: string; lastName: string };
+        if (decision === 'VERIFIED') {
+          await notifyFarmerVerificationApproved({
+            officerUserId: verifiedById,
+            officerEmail: verifier.email,
+            officerName: verifier.fullName,
+            farmerName: `${f.firstName} ${f.lastName}`,
+            farmerCode: f.farmerCode,
+            verifiedAt: new Date().toISOString(),
+            farmerId,
+          });
+        } else {
+          await notifyFarmerVerificationRejected({
+            officerUserId: verifiedById,
+            officerEmail: verifier.email,
+            officerName: verifier.fullName,
+            farmerName: `${f.firstName} ${f.lastName}`,
+            farmerCode: f.farmerCode,
+            reason: options?.rejectionReason ?? options?.correctionNotes ?? decision,
+            requiresCorrection: decision === 'REQUIRES_CORRECTION',
+            farmerId,
+          });
+        }
+      }
+    } catch (e) {
+      svcLog.error({ e }, 'Notification error after farmer verification — ignored');
+    }
+  })();
+
   return farmer;
 }
 
