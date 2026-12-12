@@ -30,6 +30,11 @@ import {
   programmeOutcomesRouter,
   farmerProgrammesRouter,
 } from '../modules/programmes/programmes.routes';
+import {
+  notificationsRouter,
+  emailDeliveriesRouter,
+  brevoWebhookRouter,
+} from '../modules/notifications/notifications.routes';
 
 export const apiRouter = Router();
 
@@ -63,6 +68,11 @@ apiRouter.use('/programme-beneficiaries', programmeBeneficiariesRouter);
 apiRouter.use('/programme-activities', programmeActivitiesRouter);
 apiRouter.use('/programme-attendance', programmeAttendanceRouter);
 apiRouter.use('/programme-outcomes', programmeOutcomesRouter);
+
+// Notifications — Phase 8
+apiRouter.use('/notifications', notificationsRouter);
+apiRouter.use('/admin/email-deliveries', emailDeliveriesRouter);
+apiRouter.use('/webhooks/brevo', brevoWebhookRouter);
 
 // ---------------------------------------------------------------------------
 // Module routers — added in future phases:
