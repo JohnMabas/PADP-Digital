@@ -18,11 +18,12 @@ import { Router } from 'express';
 import { healthRateLimiter } from '../common/middleware/security';
 import { healthCheck, databaseCheck } from '../health/health.controller';
 import { authRouter } from '../modules/auth/auth.routes';
+import { rbacRouter } from '../modules/rbac/rbac.routes';
 
 export const apiRouter = Router();
 
 // ---------------------------------------------------------------------------
-// Health checks — unauthenticated, rate-limited independently
+// Health checks
 // ---------------------------------------------------------------------------
 
 apiRouter.get('/health', healthRateLimiter, healthCheck);
@@ -33,6 +34,12 @@ apiRouter.get('/health/db', healthRateLimiter, databaseCheck);
 // ---------------------------------------------------------------------------
 
 apiRouter.use('/auth', authRouter);
+
+// ---------------------------------------------------------------------------
+// RBAC — Phase 4
+// ---------------------------------------------------------------------------
+
+apiRouter.use('/rbac', rbacRouter);
 
 // ---------------------------------------------------------------------------
 // Module routers — added in future phases:

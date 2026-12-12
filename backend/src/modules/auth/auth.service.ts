@@ -535,6 +535,8 @@ export async function resetPassword(plaintext: string, newPassword: string): Pro
 export async function writeAuthAudit(params: {
   userId: string | null;
   action: string;
+  entityType?: string;
+  entityId?: string;
   description?: string;
   ipAddress?: string;
   metadata?: Record<string, unknown>;
@@ -544,16 +546,14 @@ export async function writeAuthAudit(params: {
       data: {
         userId: params.userId,
         action: params.action,
-        entityType: 'auth',
-        entityId: params.userId ?? undefined,
+        entityType: params.entityType ?? 'auth',
+        entityId: params.entityId ?? params.userId ?? undefined,
         description: params.description,
         ipAddress: params.ipAddress,
-        // Never include passwords, tokens or secrets in audit metadata
         metadata: params.metadata ? (params.metadata as object) : undefined,
       },
     });
   } catch (err) {
-    // Audit log failure must not break the auth flow
     authLog.error({ err }, 'Failed to write auth audit log');
   }
 }
