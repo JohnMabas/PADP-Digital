@@ -1,0 +1,975 @@
+// =============================================================================
+// prisma/schema.prisma
+// PADP Digital — Full database schema (Phase 2)
+//
+// Phase 1 scaffold model (SystemHealth) has been replaced by real models.
+//
+// Schema conventions (skills.md §7):
+//   Model names   : PascalCase
+//   Table names   : snake_case via @@map()
+//   Field names   : camelCase in Prisma → snake_case column via @map()
+//   Primary keys  : String @id @default(uuid())
+//   Timestamps    : createdAt DateTime @default(now()), updatedAt DateTime @updatedAt
+//   Soft deletes  : deletedAt DateTime? on sensitive records
+//   FK indexes    : explicit @@index on every FK column
+//   Uniqueness    : @unique / @@unique as required
+//
+// SCOPE RESTRICTION:
+//   Agricultural Input and Inventory Management has been permanently
+//   removed from PADP Digital. The following models DO NOT exist and
+//   must never be added:
+//     AgriculturalInput, Store, StockTransaction, InputProgramme,
+//     InputApplication, InputAllocation, InputCollection
+//
+// INSTITUTIONAL NOTE:
+//   Staff roles, department names, zone names and reporting lines are
+//   working design placeholders. All must be validated with PADP before
+//   production deployment. See DATABASE.md §8 for full details.
+//
+// Migration strategy (skills.md §11):
+//   Development : npx prisma migrate dev --name <descriptive_name>
+//   Production  : npx prisma migrate deploy  (Render release command)
+//   Never       : prisma db push | prisma migrate reset
+//   Always      : document every migration in MIGRATIONS.md
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// SECTION 1 — ENUMERATIONS
+// =============================================================================
+
+/// Account status for platform users.
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+
+  @@map("account_status")
+}
+
+/// Staff roles within PADP Digital.
+/// [REQUIRES PADP VALIDATION] — confirm official titles before production.
+enum StaffRole {
+  ADMIN
+  PROGRAMME_MANAGER
+  DEPARTMENT_HEAD
+  ZONAL_PROGRAMME_MANAGER
+  ZEO                    // Zonal Extension Officer
+  ZPO                    // Zonal Programme Officer
+  AEO                    // Agricultural Extension Officer
+  SMS                    // Subject Matter Specialist
+  BES                    // Block Extension Supervisor
+  BEA                    // Block Extension Agent
+  VEA                    // Village Extension Agent
+  INPUT_OFFICER
+  REGISTRATION_OFFICER
+  MONITORING_OFFICER
+  CUSTOMER_CARE
+
+  @@map("staff_role")
+}
+
+/// Verification status for farmer profiles.
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+
+  @@map("verification_status")
+}
+
+/// Land ownership type for farm records.
+enum LandOwnership {
+  OWNED
+  LEASED
+  COMMUNAL
+  OTHER
+
+  @@map("land_ownership")
+}
+
+/// Farmer group membership role.
+enum GroupMemberRole {
+  MEMBER
+  LEADER
+  SECRETARY
+
+  @@map("group_member_role")
+}
+
+/// Extension visit type.
+enum VisitType {
+  SCHEDULED
+  UNSCHEDULED
+  FOLLOW_UP
+
+  @@map("visit_type")
+}
+
+/// Status of a follow-up task.
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+  OVERDUE
+  CANCELLED
+
+  @@map("follow_up_status")
+}
+
+/// Advisory publication status.
+enum AdvisoryStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("advisory_status")
+}
+
+/// Submission channel for a farmer query.
+enum QueryChannel {
+  IN_APP
+  USSD
+  IN_PERSON
+  PHONE
+
+  @@map("query_channel")
+}
+
+/// Status of a farmer query.
+enum QueryStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+
+  @@map("query_status")
+}
+
+/// Programme lifecycle status.
+enum ProgrammeStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  CANCELLED
+
+  @@map("programme_status")
+}
+
+/// Programme beneficiary enrolment status.
+enum BeneficiaryStatus {
+  ACTIVE
+  COMPLETED
+  WITHDRAWN
+
+  @@map("beneficiary_status")
+}
+
+/// In-app notification read/delivery status.
+enum NotificationStatus {
+  UNREAD
+  READ
+  ARCHIVED
+
+  @@map("notification_status")
+}
+
+/// Delivery channel for a notification.
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+
+  @@map("notification_channel")
+}
+
+/// Support ticket lifecycle status.
+enum TicketStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  ESCALATED
+  RESOLVED
+  CLOSED
+
+  @@map("ticket_status")
+}
+
+/// Support ticket priority.
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+
+  @@map("ticket_priority")
+}
+
+/// Channel through which a support ticket was submitted.
+enum TicketChannel {
+  IN_APP
+  USSD
+  PHONE
+  IN_PERSON
+
+  @@map("ticket_channel")
+}
+
+// =============================================================================
+// SECTION 2 — CORE IDENTITY AND ACCESS
+// =============================================================================
+
+/// Platform user account.
+/// Used for staff, officers and any authenticated platform participant.
+/// Farmers do not require a User account — see the Farmer model.
+///
+/// [INSTITUTIONAL NOTE] The role enum values are working placeholders.
+/// Confirm official PADP titles before production deployment.
+model User {
+  id               String        @id @default(uuid())
+  email            String?       @unique @map("email")
+  phoneNumber      String?       @unique @map("phone_number")
+  fullName         String        @map("full_name")
+  role             StaffRole     @map("role")
+  status           AccountStatus @default(ACTIVE) @map("status")
+  isVerified       Boolean       @default(false) @map("is_verified")
+  /// Hashed password — only set if password auth is used alongside OAuth
+  passwordHash     String?       @map("password_hash")
+  /// Google OAuth subject identifier — set after first OAuth sign-in
+  googleId         String?       @unique @map("google_id")
+  profilePhotoUrl  String?       @map("profile_photo_url")
+  profilePhotoId   String?       @map("profile_photo_id")
+  lastLoginAt      DateTime?     @map("last_login_at")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  /// Soft delete — deactivated users are retained for audit purposes
+  deletedAt        DateTime?     @map("deleted_at")
+
+  // Relations
+  sessions              Session[]
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens   PasswordResetToken[]
+  auditLogs             AuditLog[]
+  departmentHead        Department?            @relation("DepartmentHead")
+  staffAssignments      StaffAssignment[]
+  extensionAssignments  ExtensionOfficerAssignment[]
+  extensionVisits       ExtensionVisit[]       @relation("VisitOfficer")
+  followUps             FollowUp[]             @relation("FollowUpOfficer")
+  farmerQueriesAssigned FarmerQuery[]          @relation("QueryOfficer")
+  advisories            Advisory[]
+  visitRecommendations  VisitRecommendation[]
+  programmesManaged     Programme[]            @relation("ProgrammeManager")
+  beneficiaryEnrolments ProgrammeBeneficiary[] @relation("EnrolledBy")
+  farmersVerified       Farmer[]               @relation("FarmerVerifier")
+  farmersRegistered     Farmer[]               @relation("FarmerRegistrar")
+  notifications         Notification[]
+  supportTicketsAssigned SupportTicket[]       @relation("TicketAssignee")
+  supportTicketsSubmitted SupportTicket[]      @relation("TicketSubmitter")
+  ticketResponses       TicketResponse[]
+
+  @@index([email])
+  @@index([phoneNumber])
+  @@index([role])
+  @@index([status])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+/// Server-side session record.
+/// One row per active login session. Added in Phase 3 (authentication).
+/// Defined here so the schema is complete and FK references compile.
+model Session {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  sessionToken String    @unique @map("session_token")
+  ipAddress    String?   @map("ip_address")
+  userAgent    String?   @map("user_agent")
+  expiresAt    DateTime  @map("expires_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  revokedAt    DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionToken])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Email verification token issued when a user registers or requests re-verification.
+/// The token itself is stored hashed. Only the plaintext token (sent by email) can verify.
+/// Tokens are single-use: usedAt is set on first successful use and cannot be reused.
+model EmailVerificationToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  /// SHA-256 hash of the plaintext token — never store plaintext
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("email_verification_tokens")
+}
+
+/// Password reset token issued when a user requests a password reset.
+/// Token is stored hashed. Single-use: usedAt is set on successful reset.
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  /// SHA-256 hash of the plaintext token — never store plaintext
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+/// Immutable audit trail for sensitive institutional actions.
+/// Rows are never updated or deleted.
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?  @map("user_id")
+  action      String   @map("action")
+  entityType  String   @map("entity_type")
+  entityId    String?  @map("entity_id")
+  description String?  @map("description")
+  /// Structured before/after snapshot — JSONB, no PII
+  metadata    Json?    @map("metadata")
+  ipAddress   String?  @map("ip_address")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// =============================================================================
+// SECTION 3 — ORGANISATIONAL STRUCTURE
+// =============================================================================
+
+/// PADP headquarters department or directorate.
+///
+/// [REQUIRES PADP VALIDATION] — confirm official department names and
+/// reporting lines before production deployment.
+model Department {
+  id          String   @id @default(uuid())
+  name        String   @unique @map("name")
+  code        String   @unique @map("code")
+  description String?  @map("description")
+  headUserId  String?  @unique @map("head_user_id")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  head             User?             @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
+  staffAssignments StaffAssignment[]
+  programmes       Programme[]
+
+  @@index([isActive])
+  @@map("departments")
+}
+
+/// Top-level operational zone within PADP.
+/// Zone → Block → Cell → Village is the confirmed field hierarchy.
+///
+/// [REQUIRES PADP VALIDATION] — confirm official zone names, codes
+/// and boundaries before production deployment.
+model Zone {
+  id          String   @id @default(uuid())
+  name        String   @unique @map("name")
+  code        String   @unique @map("code")
+  description String?  @map("description")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  blocks           Block[]
+  staffAssignments StaffAssignment[]
+  extensionAssignments ExtensionOfficerAssignment[]
+
+  @@index([isActive])
+  @@map("zones")
+}
+
+/// A group of villages/cells within a zone, supervised by block-level staff.
+///
+/// [REQUIRES PADP VALIDATION] — confirm whether the block supervisor
+/// title is BES, BEA or another current designation.
+model Block {
+  id          String   @id @default(uuid())
+  name        String   @map("name")
+  code        String   @unique @map("code")
+  zoneId      String   @map("zone_id")
+  description String?  @map("description")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  zone             Zone              @relation(fields: [zoneId], references: [id], onDelete: Restrict)
+  cells            Cell[]
+  staffAssignments StaffAssignment[]
+  extensionAssignments ExtensionOfficerAssignment[]
+
+  /// Block names must be unique within their zone
+  @@unique([name, zoneId])
+  @@index([zoneId])
+  @@index([isActive])
+  @@map("blocks")
+}
+
+/// Local extension service unit within a block.
+/// Each cell is served by a Village Extension Agent (VEA).
+model Cell {
+  id          String   @id @default(uuid())
+  name        String   @map("name")
+  code        String   @unique @map("code")
+  blockId     String   @map("block_id")
+  description String?  @map("description")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  block            Block             @relation(fields: [blockId], references: [id], onDelete: Restrict)
+  villages         Village[]
+  staffAssignments StaffAssignment[]
+  extensionAssignments ExtensionOfficerAssignment[]
+  farmers          Farmer[]
+  farms            Farm[]
+  farmerGroups     FarmerGroup[]
+
+  /// Cell names must be unique within their block
+  @@unique([name, blockId])
+  @@index([blockId])
+  @@index([isActive])
+  @@map("cells")
+}
+
+/// Settlement or community within a cell.
+model Village {
+  id          String   @id @default(uuid())
+  name        String   @map("name")
+  cellId      String   @map("cell_id")
+  description String?  @map("description")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  cell    Cell     @relation(fields: [cellId], references: [id], onDelete: Restrict)
+  farmers Farmer[]
+  farms   Farm[]
+
+  @@index([cellId])
+  @@index([isActive])
+  @@map("villages")
+}
+
+/// Links a user to a geographical scope and department.
+/// A user may have multiple assignments over time.
+/// Only one assignment should be isActive = true at a time per user.
+///
+/// [REQUIRES PADP VALIDATION] — exact reporting lines among AEO, SMS,
+/// BES, BEA and VEA must be confirmed with PADP.
+model StaffAssignment {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  departmentId String?   @map("department_id")
+  zoneId       String?   @map("zone_id")
+  blockId      String?   @map("block_id")
+  cellId       String?   @map("cell_id")
+  designation  String?   @map("designation")
+  assignedAt   DateTime  @default(now()) @map("assigned_at")
+  endedAt      DateTime? @map("ended_at")
+  isActive     Boolean   @default(true) @map("is_active")
+  notes        String?   @map("notes")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  zone       Zone?       @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  block      Block?      @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  cell       Cell?       @relation(fields: [cellId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([departmentId])
+  @@index([zoneId])
+  @@index([blockId])
+  @@index([cellId])
+  @@index([isActive])
+  @@map("staff_assignments")
+}
+
+// =============================================================================
+// SECTION 4 — FARMER REGISTRY
+// =============================================================================
+
+/// Individual farmer record.
+/// Farmers do NOT require a User account — they can be registered by an
+/// authorised officer on their behalf (assisted registration).
+///
+/// The farmer code is generated by the application and is immutable
+/// after assignment. Format to be agreed with PADP.
+model Farmer {
+  id                 String             @id @default(uuid())
+  /// System-generated unique identifier. Format: PADP-{ZONE_CODE}-{SEQ}
+  farmerCode         String             @unique @map("farmer_code")
+  firstName          String             @map("first_name")
+  lastName           String             @map("last_name")
+  otherName          String?            @map("other_name")
+  /// Gender — only collected if required and approved by PADP
+  gender             String?            @map("gender")
+  /// Date of birth — only collected if required and approved
+  dateOfBirth        DateTime?          @map("date_of_birth")
+  phoneNumber        String?            @map("phone_number")
+  alternativePhone   String?            @map("alternative_phone")
+  /// Email — most rural farmers may not have one
+  email              String?            @map("email")
+  address            String?            @map("address")
+  /// National ID — only collected with documented operational need
+  nationalIdNumber   String?            @map("national_id_number")
+  profilePhotoUrl    String?            @map("profile_photo_url")
+  profilePhotoId     String?            @map("profile_photo_id")
+  /// Geographical placement
+  zoneId             String?            @map("zone_id")
+  blockId            String?            @map("block_id")
+  cellId             String?            @map("cell_id")
+  villageId          String?            @map("village_id")
+  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
+  verifiedById       String?            @map("verified_by_id")
+  verifiedAt         DateTime?          @map("verified_at")
+  registeredById     String             @map("registered_by_id")
+  isActive           Boolean            @default(true) @map("is_active")
+  notes              String?            @map("notes")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+  deletedAt          DateTime?          @map("deleted_at")
+
+  verifiedBy   User?    @relation("FarmerVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  registeredBy User     @relation("FarmerRegistrar", fields: [registeredById], references: [id], onDelete: Restrict)
+  cell         Cell?    @relation(fields: [cellId], references: [id], onDelete: SetNull)
+  village      Village? @relation(fields: [villageId], references: [id], onDelete: SetNull)
+
+  farms                 Farm[]
+  groupMemberships      FarmerGroupMember[]
+  programmeBeneficiary  ProgrammeBeneficiary[]
+  extensionVisits       ExtensionVisit[]
+  farmerQueries         FarmerQuery[]
+  followUps             FollowUp[]
+  notifications         Notification[]
+  supportTickets        SupportTicket[]        @relation("FarmerTickets")
+  contactGroupLeader    FarmerGroup[]          @relation("GroupContact")
+
+  @@index([farmerCode])
+  @@index([phoneNumber])
+  @@index([email])
+  @@index([zoneId])
+  @@index([blockId])
+  @@index([cellId])
+  @@index([villageId])
+  @@index([verificationStatus])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@map("farmers")
+}
+
+/// A farm operated by a farmer. One farmer may have multiple farms.
+model Farm {
+  id              String        @id @default(uuid())
+  farmerId        String        @map("farmer_id")
+  name            String?       @map("name")
+  cellId          String?       @map("cell_id")
+  villageId       String?       @map("village_id")
+  /// Size in hectares
+  landSizeHa      Decimal?      @map("land_size_ha") @db.Decimal(10, 4)
+  landOwnership   LandOwnership @default(OWNED) @map("land_ownership")
+  gpsLatitude     Decimal?      @map("gps_latitude") @db.Decimal(10, 7)
+  gpsLongitude    Decimal?      @map("gps_longitude") @db.Decimal(10, 7)
+  primaryCrop     String?       @map("primary_crop")
+  /// Other crops as a JSON array of strings — not queryable per crop
+  otherCrops      Json?         @map("other_crops")
+  soilType        String?       @map("soil_type")
+  irrigated       Boolean       @default(false) @map("irrigated")
+  description     String?       @map("description")
+  isActive        Boolean       @default(true) @map("is_active")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  farmer  Farmer   @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  cell    Cell?    @relation(fields: [cellId], references: [id], onDelete: SetNull)
+  village Village? @relation(fields: [villageId], references: [id], onDelete: SetNull)
+
+  extensionVisits ExtensionVisit[]
+
+  @@index([farmerId])
+  @@index([cellId])
+  @@index([villageId])
+  @@index([isActive])
+  @@map("farms")
+}
+
+/// A group of farmers operating together within a cell.
+/// Women in Agriculture (WIA) groups and other farmer associations.
+model FarmerGroup {
+  id               String   @id @default(uuid())
+  name             String   @map("name")
+  cellId           String   @map("cell_id")
+  /// Optional designated contact farmer for the group
+  contactFarmerId  String?  @map("contact_farmer_id")
+  description      String?  @map("description")
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  cell          Cell    @relation(fields: [cellId], references: [id], onDelete: Restrict)
+  contactFarmer Farmer? @relation("GroupContact", fields: [contactFarmerId], references: [id], onDelete: SetNull)
+
+  members FarmerGroupMember[]
+
+  /// Group names must be unique within a cell
+  @@unique([name, cellId])
+  @@index([cellId])
+  @@index([isActive])
+  @@map("farmer_groups")
+}
+
+/// Membership record linking a farmer to a farmer group.
+/// A farmer may belong to multiple groups.
+/// A farmer may not appear twice in the same group while both are active.
+model FarmerGroupMember {
+  id        String          @id @default(uuid())
+  groupId   String          @map("group_id")
+  farmerId  String          @map("farmer_id")
+  role      GroupMemberRole @default(MEMBER) @map("role")
+  joinedAt  DateTime        @default(now()) @map("joined_at")
+  leftAt    DateTime?       @map("left_at")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  group  FarmerGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  farmer Farmer      @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+
+  @@index([groupId])
+  @@index([farmerId])
+  @@map("farmer_group_members")
+}
+
+// =============================================================================
+// SECTION 5 — EXTENSION SERVICES
+// =============================================================================
+
+/// Links an extension officer to the geographical area they serve.
+model ExtensionOfficerAssignment {
+  id         String    @id @default(uuid())
+  officerId  String    @map("officer_id")
+  zoneId     String?   @map("zone_id")
+  blockId    String?   @map("block_id")
+  cellId     String?   @map("cell_id")
+  assignedAt DateTime  @default(now()) @map("assigned_at")
+  endedAt    DateTime? @map("ended_at")
+  isActive   Boolean   @default(true) @map("is_active")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  officer User  @relation(fields: [officerId], references: [id], onDelete: Restrict)
+  zone    Zone? @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  block   Block? @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  cell    Cell?  @relation(fields: [cellId], references: [id], onDelete: SetNull)
+
+  @@index([officerId])
+  @@index([zoneId])
+  @@index([blockId])
+  @@index([cellId])
+  @@index([isActive])
+  @@map("extension_officer_assignments")
+}
+
+/// A recorded field visit by an extension officer to a farmer.
+model ExtensionVisit {
+  id                String    @id @default(uuid())
+  officerId         String    @map("officer_id")
+  farmerId          String    @map("farmer_id")
+  farmId            String?   @map("farm_id")
+  visitDate         DateTime  @map("visit_date")
+  visitType         VisitType @default(SCHEDULED) @map("visit_type")
+  purposeNotes      String?   @map("purpose_notes")
+  observations      String?   @map("observations")
+  weatherConditions String?   @map("weather_conditions")
+  gpsLatitude       Decimal?  @map("gps_latitude") @db.Decimal(10, 7)
+  gpsLongitude      Decimal?  @map("gps_longitude") @db.Decimal(10, 7)
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  officer         User                  @relation("VisitOfficer", fields: [officerId], references: [id], onDelete: Restrict)
+  farmer          Farmer                @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  farm            Farm?                 @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  recommendations VisitRecommendation[]
+  followUps       FollowUp[]
+
+  @@index([officerId])
+  @@index([farmerId])
+  @@index([farmId])
+  @@index([visitDate])
+  @@map("extension_visits")
+}
+
+/// Recommendations attached to an extension visit.
+model VisitRecommendation {
+  id               String    @id @default(uuid())
+  visitId          String    @map("visit_id")
+  authorId         String    @map("author_id")
+  recommendation   String    @map("recommendation")
+  followUpRequired Boolean   @default(false) @map("follow_up_required")
+  followUpDueDate  DateTime? @map("follow_up_due_date")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  visit  ExtensionVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  author User           @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([visitId])
+  @@index([authorId])
+  @@map("visit_recommendations")
+}
+
+/// Follow-up task arising from a visit or query.
+model FollowUp {
+  id          String         @id @default(uuid())
+  farmerId    String         @map("farmer_id")
+  visitId     String?        @map("visit_id")
+  queryId     String?        @map("query_id")
+  officerId   String         @map("officer_id")
+  dueDate     DateTime       @map("due_date")
+  completedAt DateTime?      @map("completed_at")
+  status      FollowUpStatus @default(PENDING) @map("status")
+  notes       String?        @map("notes")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  farmer  Farmer          @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  visit   ExtensionVisit? @relation(fields: [visitId], references: [id], onDelete: SetNull)
+  query   FarmerQuery?    @relation(fields: [queryId], references: [id], onDelete: SetNull)
+  officer User            @relation("FollowUpOfficer", fields: [officerId], references: [id], onDelete: Restrict)
+
+  @@index([farmerId])
+  @@index([officerId])
+  @@index([visitId])
+  @@index([queryId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("follow_ups")
+}
+
+/// A question or support request submitted by a farmer to an extension officer.
+model FarmerQuery {
+  id              String       @id @default(uuid())
+  farmerId        String       @map("farmer_id")
+  assignedToId    String?      @map("assigned_to_id")
+  subject         String       @map("subject")
+  description     String       @map("description")
+  channel         QueryChannel @default(IN_APP) @map("channel")
+  status          QueryStatus  @default(OPEN) @map("status")
+  resolvedAt      DateTime?    @map("resolved_at")
+  resolutionNotes String?      @map("resolution_notes")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  farmer     Farmer  @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  assignedTo User?   @relation("QueryOfficer", fields: [assignedToId], references: [id], onDelete: SetNull)
+  followUps  FollowUp[]
+
+  @@index([farmerId])
+  @@index([assignedToId])
+  @@index([status])
+  @@map("farmer_queries")
+}
+
+/// Agricultural advisory content published by extension staff.
+model Advisory {
+  id          String         @id @default(uuid())
+  authorId    String         @map("author_id")
+  title       String         @map("title")
+  /// URL-friendly slug — unique across all advisories
+  slug        String         @unique @map("slug")
+  content     String         @map("content")
+  language    String         @default("en") @map("language")
+  topic       String?        @map("topic")
+  targetCrop  String?        @map("target_crop")
+  /// JSON array of zone IDs — empty array means applicable to all zones
+  targetZones Json?          @map("target_zones")
+  status      AdvisoryStatus @default(DRAFT) @map("status")
+  publishedAt DateTime?      @map("published_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([authorId])
+  @@index([status])
+  @@index([publishedAt])
+  @@index([language])
+  @@map("advisories")
+}
+
+// =============================================================================
+// SECTION 6 — PROGRAMME MANAGEMENT
+// =============================================================================
+
+/// An institutional programme or intervention managed by PADP.
+model Programme {
+  id            String          @id @default(uuid())
+  name          String          @map("name")
+  code          String          @unique @map("code")
+  description   String?         @map("description")
+  programmeType String?         @map("programme_type")
+  startDate     DateTime?       @map("start_date")
+  endDate       DateTime?       @map("end_date")
+  status        ProgrammeStatus @default(DRAFT) @map("status")
+  departmentId  String?         @map("department_id")
+  managerId     String          @map("manager_id")
+  /// JSON array of zone IDs this programme targets — empty = all zones
+  targetZones   Json?           @map("target_zones")
+  notes         String?         @map("notes")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  department   Department?            @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  manager      User                   @relation("ProgrammeManager", fields: [managerId], references: [id], onDelete: Restrict)
+  beneficiaries ProgrammeBeneficiary[]
+
+  @@index([status])
+  @@index([departmentId])
+  @@index([managerId])
+  @@index([startDate])
+  @@map("programmes")
+}
+
+/// Records a farmer's enrolment in a programme.
+/// One farmer may not be enrolled more than once per programme.
+model ProgrammeBeneficiary {
+  id           String            @id @default(uuid())
+  programmeId  String            @map("programme_id")
+  farmerId     String            @map("farmer_id")
+  status       BeneficiaryStatus @default(ACTIVE) @map("status")
+  enrolledAt   DateTime          @default(now()) @map("enrolled_at")
+  enrolledById String            @map("enrolled_by_id")
+  notes        String?           @map("notes")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  programme  Programme @relation(fields: [programmeId], references: [id], onDelete: Restrict)
+  farmer     Farmer    @relation(fields: [farmerId], references: [id], onDelete: Restrict)
+  enrolledBy User      @relation("EnrolledBy", fields: [enrolledById], references: [id], onDelete: Restrict)
+
+  /// One active enrolment per farmer per programme
+  @@unique([programmeId, farmerId])
+  @@index([programmeId])
+  @@index([farmerId])
+  @@index([status])
+  @@map("programme_beneficiaries")
+}
+
+// =============================================================================
+// SECTION 7 — NOTIFICATIONS
+// =============================================================================
+
+/// In-app and push notification for a user or farmer.
+model Notification {
+  id               String              @id @default(uuid())
+  userId           String?             @map("user_id")
+  farmerId         String?             @map("farmer_id")
+  title            String              @map("title")
+  body             String              @map("body")
+  notificationType String              @map("notification_type")
+  channel          NotificationChannel @default(IN_APP) @map("channel")
+  status           NotificationStatus  @default(UNREAD) @map("status")
+  /// Optional link to a related entity (application, ticket, visit, etc.)
+  referenceId      String?             @map("reference_id")
+  referenceType    String?             @map("reference_type")
+  readAt           DateTime?           @map("read_at")
+  createdAt        DateTime            @default(now()) @map("created_at")
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farmer Farmer? @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([farmerId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// =============================================================================
+// SECTION 8 — CUSTOMER CARE
+// =============================================================================
+
+/// A support ticket submitted by or on behalf of a farmer.
+model SupportTicket {
+  id              String         @id @default(uuid())
+  /// System-generated reference visible to the farmer for follow-up
+  ticketReference String         @unique @map("ticket_reference")
+  farmerId        String?        @map("farmer_id")
+  submittedById   String?        @map("submitted_by_id")
+  channelSource   TicketChannel  @default(IN_APP) @map("channel_source")
+  subject         String         @map("subject")
+  description     String         @map("description")
+  status          TicketStatus   @default(OPEN) @map("status")
+  priority        TicketPriority @default(MEDIUM) @map("priority")
+  assignedToId    String?        @map("assigned_to_id")
+  assignedAt      DateTime?      @map("assigned_at")
+  resolvedAt      DateTime?      @map("resolved_at")
+  closedAt        DateTime?      @map("closed_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  farmer      Farmer? @relation("FarmerTickets", fields: [farmerId], references: [id], onDelete: SetNull)
+  submittedBy User?   @relation("TicketSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  assignedTo  User?   @relation("TicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  responses TicketResponse[]
+
+  @@index([farmerId])
+  @@index([submittedById])
+  @@index([assignedToId])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+  @@map("support_tickets")
+}
+
+/// A staff response or internal note on a support ticket.
+model TicketResponse {
+  id             String   @id @default(uuid())
+  ticketId       String   @map("ticket_id")
+  responderId    String   @map("responder_id")
+  responseText   String   @map("response_text")
+  /// Internal notes are visible to staff only — not to the farmer
+  isInternalNote Boolean  @default(false) @map("is_internal_note")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  responder User          @relation(fields: [responderId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([responderId])
+  @@map("ticket_responses")
+}
