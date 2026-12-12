@@ -19,33 +19,55 @@ import { healthRateLimiter } from '../common/middleware/security';
 import { healthCheck, databaseCheck } from '../health/health.controller';
 import { authRouter } from '../modules/auth/auth.routes';
 import { rbacRouter } from '../modules/rbac/rbac.routes';
+import { farmersRouter, cropsRouter } from '../modules/farmers/farmers.routes';
+import { extensionRouter, farmerExtensionRouter } from '../modules/extension/extension.routes';
+import {
+  programmesRouter,
+  programmeApplicationsRouter,
+  programmeBeneficiariesRouter,
+  programmeActivitiesRouter,
+  programmeAttendanceRouter,
+  programmeOutcomesRouter,
+  farmerProgrammesRouter,
+} from '../modules/programmes/programmes.routes';
 
 export const apiRouter = Router();
 
-// ---------------------------------------------------------------------------
 // Health checks
-// ---------------------------------------------------------------------------
-
 apiRouter.get('/health', healthRateLimiter, healthCheck);
 apiRouter.get('/health/db', healthRateLimiter, databaseCheck);
 
-// ---------------------------------------------------------------------------
 // Authentication — Phase 3
-// ---------------------------------------------------------------------------
-
 apiRouter.use('/auth', authRouter);
 
-// ---------------------------------------------------------------------------
 // RBAC — Phase 4
-// ---------------------------------------------------------------------------
-
 apiRouter.use('/rbac', rbacRouter);
+
+// Farmer Registry — Phase 5
+apiRouter.use('/farmers', farmersRouter);
+apiRouter.use('/crops', cropsRouter);
+
+// Nested extension visits under farmers
+apiRouter.use('/farmers/:farmerId/extension-visits', farmerExtensionRouter);
+
+// Nested programme memberships under farmers — Phase 7
+apiRouter.use('/farmers/:farmerId/programmes', farmerProgrammesRouter);
+
+// Extension Services — Phase 6
+apiRouter.use('/extension', extensionRouter);
+
+// Programme Management — Phase 7
+apiRouter.use('/programmes', programmesRouter);
+apiRouter.use('/programme-applications', programmeApplicationsRouter);
+apiRouter.use('/programme-beneficiaries', programmeBeneficiariesRouter);
+apiRouter.use('/programme-activities', programmeActivitiesRouter);
+apiRouter.use('/programme-attendance', programmeAttendanceRouter);
+apiRouter.use('/programme-outcomes', programmeOutcomesRouter);
 
 // ---------------------------------------------------------------------------
 // Module routers — added in future phases:
 //
 // Phase B4:  apiRouter.use('/organisation',  organisationRouter);
-// Phase B5:  apiRouter.use('/farmers',       farmersRouter);
 // Phase B6:  apiRouter.use('/extension',     extensionRouter);
 // Phase B7:  apiRouter.use('/notifications', notificationsRouter);
 // Phase B8:  apiRouter.use('/programmes',    programmesRouter);
