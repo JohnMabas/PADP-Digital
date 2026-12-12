@@ -56,7 +56,7 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'farmers', action: 'deactivate', code: 'farmers.deactivate', name: 'Deactivate farmers', description: 'Deactivate or reinstate farmer profiles' },
 
   // -------------------------------------------------------------------------
-  // Extension services
+  // Extension services — coarse permissions (Phase 2, kept for backward compat)
   // -------------------------------------------------------------------------
   { module: 'extension', action: 'view',              code: 'extension.view',              name: 'View extension records',    description: 'View visits, queries and advisories within scope' },
   { module: 'extension', action: 'create_visit',      code: 'extension.create_visit',      name: 'Record extension visits',   description: 'Record new extension field visits' },
@@ -65,12 +65,80 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'extension', action: 'manage_advisories', code: 'extension.manage_advisories', name: 'Manage advisories',         description: 'Create, publish and archive agricultural advisories' },
 
   // -------------------------------------------------------------------------
-  // Programme management
+  // Extension services — granular permissions (Phase 6)
+  // -------------------------------------------------------------------------
+  // Visits
+  { module: 'extension.visits', action: 'view',     code: 'extension.visits.view',     name: 'View extension visits',     description: 'View extension visit records within authorised scope' },
+  { module: 'extension.visits', action: 'create',   code: 'extension.visits.create',   name: 'Create extension visits',   description: 'Create new extension visit records' },
+  { module: 'extension.visits', action: 'update',   code: 'extension.visits.update',   name: 'Update extension visits',   description: 'Update extension visit details and status' },
+  { module: 'extension.visits', action: 'complete', code: 'extension.visits.complete', name: 'Complete extension visits', description: 'Mark extension visits as completed' },
+  // Observations
+  { module: 'extension.observations', action: 'view',   code: 'extension.observations.view',   name: 'View field observations',   description: 'View field observation records within scope' },
+  { module: 'extension.observations', action: 'create', code: 'extension.observations.create', name: 'Create field observations', description: 'Record new field observations during visits' },
+  { module: 'extension.observations', action: 'update', code: 'extension.observations.update', name: 'Update field observations', description: 'Update existing field observation records' },
+  // Recommendations
+  { module: 'extension.recommendations', action: 'view',   code: 'extension.recommendations.view',   name: 'View recommendations',   description: 'View extension recommendations within scope' },
+  { module: 'extension.recommendations', action: 'create', code: 'extension.recommendations.create', name: 'Create recommendations', description: 'Create extension recommendations for farmers' },
+  { module: 'extension.recommendations', action: 'update', code: 'extension.recommendations.update', name: 'Update recommendations', description: 'Update recommendation details and status' },
+  // Enquiries
+  { module: 'extension.enquiries', action: 'view',    code: 'extension.enquiries.view',    name: 'View farmer enquiries',    description: 'View farmer enquiries within authorised scope' },
+  { module: 'extension.enquiries', action: 'create',  code: 'extension.enquiries.create',  name: 'Register farmer enquiries', description: 'Register new enquiries on behalf of farmers' },
+  { module: 'extension.enquiries', action: 'assign',  code: 'extension.enquiries.assign',  name: 'Assign farmer enquiries',  description: 'Assign and reassign enquiries to officers' },
+  { module: 'extension.enquiries', action: 'respond', code: 'extension.enquiries.respond', name: 'Respond to farmer enquiries', description: 'Record responses and resolve farmer enquiries' },
+  // Advisories
+  { module: 'extension.advisories', action: 'view',    code: 'extension.advisories.view',    name: 'View advisories',       description: 'View agricultural advisories within scope' },
+  { module: 'extension.advisories', action: 'create',  code: 'extension.advisories.create',  name: 'Create advisories',     description: 'Create draft agricultural advisories' },
+  { module: 'extension.advisories', action: 'review',  code: 'extension.advisories.review',  name: 'Review advisories',     description: 'Review and approve or reject submitted advisories' },
+  { module: 'extension.advisories', action: 'approve', code: 'extension.advisories.approve', name: 'Approve advisories',    description: 'Approve advisories for publication' },
+  { module: 'extension.advisories', action: 'publish', code: 'extension.advisories.publish', name: 'Publish advisories',    description: 'Publish approved advisories to target audience' },
+  // Follow-ups
+  { module: 'extension.followups', action: 'view',   code: 'extension.followups.view',   name: 'View follow-ups',   description: 'View extension follow-up records within scope' },
+  { module: 'extension.followups', action: 'create', code: 'extension.followups.create', name: 'Create follow-ups', description: 'Schedule new extension follow-ups' },
+  { module: 'extension.followups', action: 'update', code: 'extension.followups.update', name: 'Update follow-ups', description: 'Update, reschedule or complete follow-ups' },
+  // Reports
+  { module: 'extension.reports', action: 'view', code: 'extension.reports.view', name: 'View extension reports', description: 'View extension service analytics and reports' },
+
+  // -------------------------------------------------------------------------
+  // Programme management — coarse permissions (Phase 2, kept for backward compat)
   // -------------------------------------------------------------------------
   { module: 'programmes', action: 'view',                code: 'programmes.view',                name: 'View programmes',              description: 'View programme records within authorised scope' },
   { module: 'programmes', action: 'create',              code: 'programmes.create',              name: 'Create programmes',            description: 'Create new institutional programmes' },
   { module: 'programmes', action: 'update',              code: 'programmes.update',              name: 'Update programmes',            description: 'Update programme details and status' },
   { module: 'programmes', action: 'manage_beneficiaries',code: 'programmes.manage_beneficiaries',name: 'Manage beneficiaries',         description: 'Enrol and manage programme beneficiaries' },
+
+  // -------------------------------------------------------------------------
+  // Programme management — granular permissions (Phase 7)
+  // -------------------------------------------------------------------------
+  { module: 'programmes', action: 'submit_review',    code: 'programmes.submit_review',    name: 'Submit programme for review',    description: 'Submit a programme draft for approval' },
+  { module: 'programmes', action: 'approve',          code: 'programmes.approve',          name: 'Approve programmes',             description: 'Approve a submitted programme' },
+  { module: 'programmes', action: 'reject',           code: 'programmes.reject',           name: 'Reject programmes',              description: 'Reject a submitted programme' },
+  { module: 'programmes', action: 'activate',         code: 'programmes.activate',         name: 'Activate programmes',            description: 'Activate an approved programme' },
+  { module: 'programmes', action: 'pause',            code: 'programmes.pause',            name: 'Pause programmes',               description: 'Pause an active programme' },
+  { module: 'programmes', action: 'complete',         code: 'programmes.complete',         name: 'Complete programmes',            description: 'Mark a programme as completed' },
+  // Eligibility
+  { module: 'programmes.eligibility', action: 'view',     code: 'programmes.eligibility.view',     name: 'View eligibility criteria',   description: 'View programme eligibility criteria' },
+  { module: 'programmes.eligibility', action: 'manage',   code: 'programmes.eligibility.manage',   name: 'Manage eligibility criteria', description: 'Create and update eligibility criteria' },
+  { module: 'programmes.eligibility', action: 'evaluate', code: 'programmes.eligibility.evaluate', name: 'Evaluate eligibility',        description: 'Evaluate farmer eligibility for a programme' },
+  // Applications
+  { module: 'programmes.applications', action: 'view',    code: 'programmes.applications.view',    name: 'View applications',           description: 'View programme applications' },
+  { module: 'programmes.applications', action: 'create',  code: 'programmes.applications.create',  name: 'Create applications',         description: 'Submit applications for farmers' },
+  { module: 'programmes.applications', action: 'review',  code: 'programmes.applications.review',  name: 'Review applications',         description: 'Review submitted applications' },
+  { module: 'programmes.applications', action: 'approve', code: 'programmes.applications.approve', name: 'Approve applications',         description: 'Approve programme applications' },
+  { module: 'programmes.applications', action: 'reject',  code: 'programmes.applications.reject',  name: 'Reject applications',         description: 'Reject programme applications' },
+  // Beneficiaries
+  { module: 'programmes.beneficiaries', action: 'view',   code: 'programmes.beneficiaries.view',   name: 'View beneficiaries',          description: 'View programme beneficiaries' },
+  { module: 'programmes.beneficiaries', action: 'create', code: 'programmes.beneficiaries.create', name: 'Register beneficiaries',      description: 'Register farmers as programme beneficiaries' },
+  { module: 'programmes.beneficiaries', action: 'update', code: 'programmes.beneficiaries.update', name: 'Update beneficiaries',        description: 'Update beneficiary details' },
+  { module: 'programmes.beneficiaries', action: 'verify', code: 'programmes.beneficiaries.verify', name: 'Verify beneficiaries',        description: 'Verify or reject programme beneficiaries' },
+  // Activities
+  { module: 'programmes.activities', action: 'view',   code: 'programmes.activities.view',   name: 'View activities',              description: 'View programme activities' },
+  { module: 'programmes.activities', action: 'create', code: 'programmes.activities.create', name: 'Create activities',            description: 'Create programme activities' },
+  { module: 'programmes.activities', action: 'update', code: 'programmes.activities.update', name: 'Update activities',            description: 'Update programme activity details' },
+  { module: 'programmes.attendance', action: 'manage', code: 'programmes.attendance.manage', name: 'Manage attendance',            description: 'Record and update activity attendance' },
+  { module: 'programmes.outcomes',   action: 'manage', code: 'programmes.outcomes.manage',   name: 'Manage outcomes',              description: 'Record and update programme outcomes' },
+  // Reports
+  { module: 'programmes.reports', action: 'view',   code: 'programmes.reports.view',   name: 'View programme reports',    description: 'View programme analytics and reports' },
+  { module: 'programmes.reports', action: 'export', code: 'programmes.reports.export', name: 'Export programme reports',  description: 'Export programme report data' },
 
   // -------------------------------------------------------------------------
   // Reports
@@ -132,8 +200,24 @@ export const SYSTEM_ROLES: RoleDef[] = [
       'users.view',
       'organisation.view', 'organisation.manage_assignments',
       'farmers.view', 'farmers.create', 'farmers.update', 'farmers.verify',
+      // Legacy coarse
       'extension.view', 'extension.assign_officer', 'extension.manage_advisories',
+      // Phase 6 granular
+      'extension.visits.view', 'extension.visits.create', 'extension.visits.update', 'extension.visits.complete',
+      'extension.observations.view', 'extension.observations.create', 'extension.observations.update',
+      'extension.recommendations.view', 'extension.recommendations.create', 'extension.recommendations.update',
+      'extension.enquiries.view', 'extension.enquiries.create', 'extension.enquiries.assign', 'extension.enquiries.respond',
+      'extension.advisories.view', 'extension.advisories.create', 'extension.advisories.review', 'extension.advisories.approve', 'extension.advisories.publish',
+      'extension.followups.view', 'extension.followups.create', 'extension.followups.update',
+      'extension.reports.view',
       'programmes.view', 'programmes.create', 'programmes.update', 'programmes.manage_beneficiaries',
+      'programmes.submit_review', 'programmes.approve', 'programmes.reject', 'programmes.activate', 'programmes.pause', 'programmes.complete',
+      'programmes.eligibility.view', 'programmes.eligibility.manage', 'programmes.eligibility.evaluate',
+      'programmes.applications.view', 'programmes.applications.create', 'programmes.applications.review', 'programmes.applications.approve', 'programmes.applications.reject',
+      'programmes.beneficiaries.view', 'programmes.beneficiaries.create', 'programmes.beneficiaries.update', 'programmes.beneficiaries.verify',
+      'programmes.activities.view', 'programmes.activities.create', 'programmes.activities.update',
+      'programmes.attendance.manage', 'programmes.outcomes.manage',
+      'programmes.reports.view', 'programmes.reports.export',
       'reports.view', 'reports.export', 'reports.view_institutional',
       'notifications.view', 'notifications.manage',
       'support.view', 'support.assign',
@@ -191,7 +275,16 @@ export const SYSTEM_ROLES: RoleDef[] = [
     permissions: [
       'organisation.view',
       'farmers.view',
+      // Legacy coarse permissions
       'extension.view', 'extension.create_visit', 'extension.update_visit', 'extension.manage_advisories',
+      // Phase 6 granular permissions
+      'extension.visits.view', 'extension.visits.create', 'extension.visits.update', 'extension.visits.complete',
+      'extension.observations.view', 'extension.observations.create', 'extension.observations.update',
+      'extension.recommendations.view', 'extension.recommendations.create', 'extension.recommendations.update',
+      'extension.enquiries.view', 'extension.enquiries.create', 'extension.enquiries.assign', 'extension.enquiries.respond',
+      'extension.advisories.view', 'extension.advisories.create',
+      'extension.followups.view', 'extension.followups.create', 'extension.followups.update',
+      'extension.reports.view',
       'notifications.view',
       'support.view', 'support.respond',
     ],
