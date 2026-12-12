@@ -265,3 +265,43 @@ npx prisma migrate dev --name revert_phase5
 **Rollback notes:** Drop the 8 new tables. Remove columns from `programmes` and `programme_beneficiaries`. Drop the 10 new enums. This is destructive and will lose all Phase 7 data.
 
 **Related seed changes:** `prisma/seed.ts` updated to set `lifecycleStatus: 'DRAFT'` on the demo programme record.
+
+---
+
+### `20261212180000_phase8_notifications_email`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-12 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate dev --name phase8_notifications_email` (apply with `npx prisma migrate deploy` in production) |
+
+**What it creates / alters:**
+
+**New enumerations (3):** `notification_priority`, `notification_category`, `email_delivery_status`
+
+**Altered tables:**
+
+| Table | Columns added |
+|---|---|
+| `notifications` | `priority` (notification_priority, default NORMAL), `category` (notification_category, default SYSTEM), `action_url` TEXT, `expires_at` TIMESTAMP |
+
+**New tables (4):**
+
+| Table | Purpose |
+|---|---|
+| `notification_preferences` | Per-user notification channel and category preferences |
+| `email_deliveries` | Transactional outbox — one row per outbound email |
+| `email_delivery_attempts` | Immutable log of each delivery attempt |
+| `email_provider_events` | Brevo webhook event log — idempotent |
+
+**Unique constraints:**
+- `notification_preferences`: `user_id` UNIQUE (one record per user)
+- `email_deliveries`: `idempotency_key` UNIQUE (prevents duplicate emails)
+- `email_provider_events`: `deduplication_key` UNIQUE (idempotent webhook events)
+
+**Safe migration:** Only adds new columns (with defaults) to `notifications` and creates entirely new tables. No existing data is modified.
+
+**Rollback notes:** Drop `email_provider_events`, `email_delivery_attempts`, `email_deliveries`, `notification_preferences`. Remove 4 columns from `notifications`. Drop 3 new enums. Destructive — only safe in development with no Phase 8 data.
+
+**Related seed changes:** None. Phase 8 records are created through the API.
