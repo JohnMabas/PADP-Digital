@@ -34,6 +34,7 @@
  */
 
 import { PrismaClient, StaffRole, AccountStatus, ProgrammeStatus } from '@prisma/client';
+import { PERMISSIONS, SYSTEM_ROLES } from '../src/modules/rbac/permissions.registry';
 
 const prisma = new PrismaClient();
 
@@ -165,6 +166,69 @@ async function main(): Promise<void> {
   console.log(`✅ Demo programme: ${demoProgramme.name} (id: ${demoProgramme.id})`);
 
   // -------------------------------------------------------------------------
+  // 5. RBAC — seed all system permissions
+  // -------------------------------------------------------------------------
+
+  console.log('\n📋 Seeding permissions...');
+  for (const perm of PERMISSIONS) {
+    await prisma.permission.upsert({
+      where: { code: perm.code },
+      update: {},
+      create: {
+        name: perm.name,
+        code: perm.code,
+        description: perm.description,
+        module: perm.module,
+        action: perm.action,
+      },
+    });
+  }
+  console.log(`✅ ${PERMISSIONS.length} permissions seeded.`);
+
+  // -------------------------------------------------------------------------
+  // 6. RBAC — seed system roles and assign permissions
+  // -------------------------------------------------------------------------
+
+  console.log('\n📋 Seeding system roles...');
+  for (const roleDef of SYSTEM_ROLES) {
+    const role = await prisma.role.upsert({
+      where: { code: roleDef.code },
+      update: { name: roleDef.name, description: roleDef.description },
+      create: {
+        name: roleDef.name,
+        code: roleDef.code,
+        description: roleDef.description,
+        isSystem: roleDef.isSystem,
+        isActive: true,
+      },
+    });
+
+    // Assign permissions to this role (upsert to avoid duplicates)
+    for (const permCode of roleDef.permissions) {
+      const perm = await prisma.permission.findUnique({ where: { code: permCode } });
+      if (!perm) continue;
+      await prisma.rolePermission.upsert({
+        where: { roleId_permissionId: { roleId: role.id, permissionId: perm.id } },
+        update: {},
+        create: { roleId: role.id, permissionId: perm.id },
+      });
+    }
+
+    console.log(`  ✅ Role: ${role.name} (${roleDef.permissions.length} permissions)`);
+  }
+
+  // Assign SUPER_ADMIN role to the demo admin user
+  const superAdminRole = await prisma.role.findUnique({ where: { code: 'SUPER_ADMIN' } });
+  if (superAdminRole) {
+    await prisma.userRole.upsert({
+      where: { userId_roleId: { userId: adminUser.id, roleId: superAdminRole.id } },
+      update: {},
+      create: { userId: adminUser.id, roleId: superAdminRole.id, isActive: true },
+    });
+    console.log(`\n✅ Demo admin user assigned SUPER_ADMIN role.`);
+  }
+
+  // -------------------------------------------------------------------------
   // Summary
   // -------------------------------------------------------------------------
 
@@ -176,6 +240,9 @@ async function main(): Promise<void> {
   console.log('   Cells        :', await prisma.cell.count());
   console.log('   Villages     :', await prisma.village.count());
   console.log('   Programmes   :', await prisma.programme.count());
+  console.log('   Permissions  :', await prisma.permission.count());
+  console.log('   Roles        :', await prisma.role.count());
+  console.log('   User roles   :', await prisma.userRole.count());
   console.log('\n✅ Seed complete. All records are DEMONSTRATION DATA only.');
   console.log('   Do not use this seed data in a production environment.');
 }
