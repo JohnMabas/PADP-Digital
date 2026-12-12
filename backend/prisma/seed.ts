@@ -145,11 +145,12 @@ async function main(): Promise<void> {
 
   // -------------------------------------------------------------------------
   // 4. Demo programme (DRAFT — not visible to farmers)
+  //    Phase 7: uses lifecycleStatus for the richer workflow status.
   // -------------------------------------------------------------------------
 
   const demoProgramme = await prisma.programme.upsert({
     where: { code: 'DEMO-PROG-2026-01' },
-    update: {},
+    update: { lifecycleStatus: 'DRAFT' },
     create: {
       name: '[DEMO] 2026 Agricultural Support Programme',
       code: 'DEMO-PROG-2026-01',
@@ -157,6 +158,7 @@ async function main(): Promise<void> {
         'DEMONSTRATION RECORD ONLY. Not an official PADP programme.',
       programmeType: 'Agricultural Support',
       status: ProgrammeStatus.DRAFT,
+      lifecycleStatus: 'DRAFT',
       departmentId: demoDept.id,
       managerId: adminUser.id,
       targetZones: [demoZone.id],

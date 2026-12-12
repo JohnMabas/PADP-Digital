@@ -122,3 +122,146 @@ npx prisma migrate reset
 ---
 
 *Update this file every time a migration is created or applied.*
+
+
+---
+
+### `20261212085048_phase5_farmer_registry`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-12 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate dev --name phase5_farmer_registry` |
+
+**What it creates / alters:**
+
+**New enumerations (5):**
+
+| Enum | Values | Purpose |
+|---|---|---|
+| `registration_status` | `DRAFT`, `PENDING_REVIEW`, `ACTIVE`, `INACTIVE`, `FLAGGED` | Tracks farmer registration workflow state |
+| `land_size_unit` | `HECTARES`, `ACRES`, `PLOTS`, `OTHER` | Unit for land size measurements |
+| `crop_category` | `CEREAL`, `LEGUME`, `TUBER`, `VEGETABLE`, `FRUIT`, `CASH_CROP`, `TREE_CROP`, `SPICE`, `OTHER` | Broad crop classification |
+| `duplicate_match_type` | `EXACT`, `POSSIBLE`, `WEAK` | Confidence tier from duplicate detection |
+| `duplicate_review_status` | `PENDING`, `CONFIRMED_DUPLICATE`, `CONFIRMED_UNIQUE` | Outcome of an officer's duplicate review |
+
+**Altered tables (3):**
+
+| Table | Column added | Type | Purpose |
+|---|---|---|---|
+| `farmers` | `registration_status` | `registration_status` enum, NOT NULL, default `PENDING_REVIEW` | Farmer registration workflow state |
+| `farmers` | `registration_date` | `TIMESTAMP`, nullable | Formal registration date |
+| `farms` | `land_size_unit` | `land_size_unit` enum, NOT NULL, default `HECTARES` | Unit for `land_size_ha` |
+| `farms` | `farming_activities` | `TEXT`, nullable | Main farming activities on the farm |
+| `farmer_group_members` | `created_by_id` | `TEXT`, nullable | Officer who created the membership |
+
+**New tables (4):**
+
+| Table | Purpose |
+|---|---|
+| `crops` | Institution-wide crop catalogue with name, code, category |
+| `farm_crops` | Many-to-many join: farm ↔ crop, with area and season details |
+| `farmer_history` | Immutable field-level change history for farmer profiles |
+| `duplicate_reviews` | Records of duplicate farmer checks awaiting officer review |
+
+**New indexes:**
+- `farmers.registration_status`
+- `crops.category`, `crops.is_active`
+- `farm_crops.farm_id`, `farm_crops.crop_id`, unique(`farm_id`, `crop_id`)
+- `farmer_history.farmer_id`, `farmer_history.changed_by_id`, `farmer_history.created_at`
+- `duplicate_reviews.farmer_id`, `duplicate_reviews.matched_farmer_id`, `duplicate_reviews.status`, `duplicate_reviews.match_type`
+
+**Rollback notes:**
+
+This migration adds columns with defaults (non-breaking) and creates new tables. Rolling back requires:
+1. Dropping tables: `duplicate_reviews`, `farmer_history`, `farm_crops`, `crops`
+2. Dropping columns: `farmers.registration_status`, `farmers.registration_date`, `farms.land_size_unit`, `farms.farming_activities`, `farmer_group_members.created_by_id`
+3. Dropping enums: `registration_status`, `land_size_unit`, `crop_category`, `duplicate_match_type`, `duplicate_review_status`
+
+```bash
+# DEVELOPMENT ONLY — creates a new migration to reverse
+npx prisma migrate dev --name revert_phase5
+```
+
+**Never run `prisma migrate reset` in production.**
+
+**Related seed changes:** None — the Phase 5 tables (crops, farm_crops, farmer_history, duplicate_reviews) are populated by the application, not seed data. Crop catalogue entries should be added by an authorised officer through the API.
+
+
+---
+
+### `20261212111938_phase6_extension_services`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-12 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Applied via** | `npx prisma migrate deploy` (migration SQL written manually, then applied) |
+
+**What it creates / alters:**
+
+**New enumerations (11):** `visit_status`, `observation_category`, `observation_severity`, `recommendation_status`, `recommendation_category`, `enquiry_priority`, `enquiry_status`, `enquiry_category`, `advisory_lifecycle_status`, `advisory_category`, `ext_follow_up_status`
+
+**Altered tables:**
+
+| Table | Columns added |
+|---|---|
+| `extension_visits` | `visit_reference` (TEXT NOT NULL UNIQUE), `visit_status` (enum, default PLANNED), `created_by_id` (TEXT NOT NULL, backfilled from officer_id), `activities_discussed`, `farmer_challenges`, `crops_observed`, `farm_condition`, `problems_identified`, `remarks`, `original_visit_date` |
+| `advisories` | `advisory_ref` (TEXT UNIQUE), `category` (advisory_category), `lifecycle_status` (advisory_lifecycle_status, default DRAFT), `target_audience`, `media_url`, `expires_at`, `reviewed_by_id`, `reviewed_at`, `rejection_reason` |
+
+**Safe migration strategy for NOT NULL columns on existing rows:**
+- `visit_reference`: backfilled with `PADP-VIS-` + 8-char UUID substring before constraint applied
+- `created_by_id`: backfilled from `officer_id` before constraint applied
+
+**New tables (5):** `field_observations`, `extension_recommendations`, `farmer_enquiries`, `enquiry_assignment_history`, `extension_follow_ups`
+
+**Rollback notes:** Drop the 5 new tables. Remove columns from `extension_visits` and `advisories`. Drop the 11 new enums. This is destructive. Only safe in a development environment with no Phase 6 data.
+
+**Related seed changes:** None. Phase 6 data is created by officers through the API.
+
+
+---
+
+### `20261212122743_phase7_programme_management`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-12 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate dev --name phase7_programme_management` |
+
+**What it creates / alters:**
+
+**New enumerations (10):** `programme_lifecycle_status`, `programme_category`, `beneficiary_lifecycle_status`, `registration_source`, `eligibility_result`, `application_status`, `activity_type`, `activity_status`, `attendance_status`, `outcome_category`
+
+**Altered tables:**
+
+| Table | Columns added |
+|---|---|
+| `programmes` | `programme_ref` (TEXT UNIQUE), `objectives`, `category` (programme_category), `lifecycle_status` (programme_lifecycle_status, default DRAFT), `target_beneficiary_count`, `implementation_notes`, `monitoring_requirements`, `expected_outcomes`, `applications_open` (BOOLEAN, default false), `application_open_date`, `application_close_date`, `submitted_by_id`, `submitted_at`, `reviewed_by_id`, `reviewed_at`, `rejection_reason` |
+| `programme_beneficiaries` | `beneficiary_ref` (TEXT UNIQUE), `application_id` (TEXT UNIQUE), `lifecycle_status` (beneficiary_lifecycle_status, default PENDING), `eligibility_status` (eligibility_result), `registration_source` (registration_source, default OFFICER_ASSISTED), `verification_status` (verification_status, default PENDING), `verified_by_id`, `verified_at`, `rejection_reason` |
+
+**New tables (8):**
+
+| Table | Purpose |
+|---|---|
+| `programme_geographical_targets` | Structured geographical targeting per programme (replaces JSON targetZones field) |
+| `programme_eligibility_criteria` | Configurable eligibility rules per programme (one record per programme) |
+| `programme_approval_history` | Immutable log of programme approval/rejection/activation events |
+| `programme_applications` | Beneficiary application records with workflow status |
+| `beneficiary_verification_history` | Immutable log of beneficiary verification decisions |
+| `programme_activities` | Programme activities (training sessions, demos, meetings) |
+| `programme_attendance` | Beneficiary attendance at programme activities |
+| `programme_outcomes` | Recorded programme outcomes per beneficiary |
+
+**Unique constraints added:**
+- `programme_geographical_targets`: no explicit unique constraint (duplicates prevented by application logic)
+- `programme_eligibility_criteria`: `programme_id` UNIQUE (one criteria set per programme)
+- `programme_applications`: `application_ref` UNIQUE
+- `programme_beneficiaries`: `(programme_id, farmer_id)` UNIQUE (prevents duplicate enrolment)
+- `programme_attendance`: `(activity_id, beneficiary_id)` UNIQUE (prevents duplicate attendance)
+
+**Rollback notes:** Drop the 8 new tables. Remove columns from `programmes` and `programme_beneficiaries`. Drop the 10 new enums. This is destructive and will lose all Phase 7 data.
+
+**Related seed changes:** `prisma/seed.ts` updated to set `lifecycleStatus: 'DRAFT'` on the demo programme record.
