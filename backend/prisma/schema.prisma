@@ -380,6 +380,45 @@ enum NotificationChannel {
   @@map("notification_channel")
 }
 
+/// Priority level for a notification. Added Phase 8.
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+
+  @@map("notification_priority")
+}
+
+/// Category/module for a notification. Added Phase 8.
+enum NotificationCategory {
+  ACCOUNT
+  FARMER
+  EXTENSION
+  ENQUIRY
+  ADVISORY
+  PROGRAMME
+  APPLICATION
+  BENEFICIARY
+  SYSTEM
+  SECURITY
+
+  @@map("notification_category")
+}
+
+/// Email delivery lifecycle status. Added Phase 8.
+enum EmailDeliveryStatus {
+  PENDING
+  PROCESSING
+  ACCEPTED
+  DELIVERED
+  FAILED
+  RETRY_SCHEDULED
+  CANCELLED
+
+  @@map("email_delivery_status")
+}
+
 /// Support ticket lifecycle status.
 enum TicketStatus {
   OPEN
@@ -608,6 +647,10 @@ model User {
   supportTicketsAssigned SupportTicket[]       @relation("TicketAssignee")
   supportTicketsSubmitted SupportTicket[]      @relation("TicketSubmitter")
   ticketResponses       TicketResponse[]
+  /// Phase 8 — notification preferences
+  notificationPreference NotificationPreference?
+  /// Phase 8 — email deliveries sent to this user
+  emailDeliveries       EmailDelivery[]
   /// Phase 6 — visits created by this user
   visitsCreated         ExtensionVisit[]       @relation("VisitCreator")
   /// Phase 6 — field observations recorded by this user
@@ -1928,20 +1971,29 @@ model ProgrammeOutcome {
 // =============================================================================
 
 /// In-app and push notification for a user or farmer.
+/// Extended in Phase 8 with priority, category, expiry, and actionUrl.
 model Notification {
-  id               String              @id @default(uuid())
-  userId           String?             @map("user_id")
-  farmerId         String?             @map("farmer_id")
-  title            String              @map("title")
-  body             String              @map("body")
-  notificationType String              @map("notification_type")
-  channel          NotificationChannel @default(IN_APP) @map("channel")
-  status           NotificationStatus  @default(UNREAD) @map("status")
+  id               String               @id @default(uuid())
+  userId           String?              @map("user_id")
+  farmerId         String?              @map("farmer_id")
+  title            String               @map("title")
+  body             String               @map("body")
+  notificationType String               @map("notification_type")
+  channel          NotificationChannel  @default(IN_APP) @map("channel")
+  status           NotificationStatus   @default(UNREAD) @map("status")
+  /// Phase 8: priority level
+  priority         NotificationPriority @default(NORMAL) @map("priority")
+  /// Phase 8: category/module
+  category         NotificationCategory @default(SYSTEM) @map("category")
   /// Optional link to a related entity (application, ticket, visit, etc.)
-  referenceId      String?             @map("reference_id")
-  referenceType    String?             @map("reference_type")
-  readAt           DateTime?           @map("read_at")
-  createdAt        DateTime            @default(now()) @map("created_at")
+  referenceId      String?              @map("reference_id")
+  referenceType    String?              @map("reference_type")
+  /// Phase 8: frontend route for action link
+  actionUrl        String?              @map("action_url")
+  /// Phase 8: expiry — expired notifications can be purged
+  expiresAt        DateTime?            @map("expires_at")
+  readAt           DateTime?            @map("read_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
 
   user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
   farmer Farmer? @relation(fields: [farmerId], references: [id], onDelete: Cascade)
@@ -1949,8 +2001,134 @@ model Notification {
   @@index([userId])
   @@index([farmerId])
   @@index([status])
+  @@index([category])
   @@index([createdAt])
+  @@index([expiresAt])
   @@map("notifications")
+}
+
+// =============================================================================
+// SECTION 7b — PHASE 8 NOTIFICATION AND EMAIL MODELS
+// =============================================================================
+
+/// Per-user notification preferences. Added Phase 8.
+/// One record per user. Created with sensible defaults on first access.
+model NotificationPreference {
+  id                     String   @id @default(uuid())
+  userId                 String   @unique @map("user_id")
+  /// In-app notifications enabled globally
+  inAppEnabled           Boolean  @default(true) @map("in_app_enabled")
+  /// Email notifications enabled globally
+  emailEnabled           Boolean  @default(true) @map("email_enabled")
+  /// Per-category email preferences (JSON: { ACCOUNT: true, FARMER: true, ... })
+  emailCategories        Json     @default("{}") @map("email_categories")
+  /// Per-category in-app preferences (JSON: { ACCOUNT: true, FARMER: true, ... })
+  inAppCategories        Json     @default("{}") @map("in_app_categories")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+/// Email delivery record — one per outbound email. Added Phase 8.
+/// Implements the transactional outbox pattern for reliable delivery.
+model EmailDelivery {
+  id                String              @id @default(uuid())
+  /// Idempotency key — prevents duplicate emails for the same event
+  idempotencyKey    String              @unique @map("idempotency_key")
+  /// Recipient user (optional — some emails go to external addresses)
+  userId            String?             @map("user_id")
+  /// Recipient email address (plain text — not hashed, needed for delivery)
+  recipientEmail    String              @map("recipient_email")
+  recipientName     String?             @map("recipient_name")
+  subject           String              @map("subject")
+  /// Template identifier (e.g. 'email_verification', 'programme_approved')
+  templateId        String              @map("template_id")
+  /// JSON: template variables for rendering
+  templateData      Json                @map("template_data")
+  /// Related notification category
+  category          NotificationCategory @default(SYSTEM) @map("category")
+  /// Related resource (optional)
+  referenceId       String?             @map("reference_id")
+  referenceType     String?             @map("reference_type")
+  /// Delivery lifecycle status
+  status            EmailDeliveryStatus @default(PENDING) @map("status")
+  /// Provider message ID returned by Brevo on acceptance
+  providerMessageId String?             @map("provider_message_id")
+  providerName      String              @default("brevo") @map("provider_name")
+  attemptCount      Int                 @default(0) @map("attempt_count")
+  lastAttemptAt     DateTime?           @map("last_attempt_at")
+  nextRetryAt       DateTime?           @map("next_retry_at")
+  failureReason     String?             @map("failure_reason")
+  /// Whether this is a permanent failure (do not retry)
+  isPermanentFailure Boolean            @default(false) @map("is_permanent_failure")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  user     User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  attempts EmailDeliveryAttempt[]
+  events   EmailProviderEvent[]
+
+  @@index([status])
+  @@index([userId])
+  @@index([recipientEmail])
+  @@index([templateId])
+  @@index([nextRetryAt])
+  @@index([createdAt])
+  @@index([providerMessageId])
+  @@map("email_deliveries")
+}
+
+/// One record per delivery attempt. Immutable. Added Phase 8.
+model EmailDeliveryAttempt {
+  id           String    @id @default(uuid())
+  deliveryId   String    @map("delivery_id")
+  attemptNumber Int      @map("attempt_number")
+  /// HTTP status code returned by Brevo (or 0 for network error)
+  httpStatus   Int?      @map("http_status")
+  /// Provider message ID returned on this attempt
+  messageId    String?   @map("message_id")
+  /// Whether this attempt succeeded (provider accepted the message)
+  succeeded    Boolean   @map("succeeded")
+  /// Error message if failed — never include API keys
+  errorMessage String?   @map("error_message")
+  /// Is this a permanent failure (should not be retried)?
+  isPermanent  Boolean   @default(false) @map("is_permanent")
+  attemptedAt  DateTime  @default(now()) @map("attempted_at")
+
+  delivery EmailDelivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@index([deliveryId])
+  @@index([attemptedAt])
+  @@map("email_delivery_attempts")
+}
+
+/// Brevo webhook event record. Idempotent. Added Phase 8.
+/// Stores raw provider events for delivery status updates.
+model EmailProviderEvent {
+  id               String   @id @default(uuid())
+  /// Brevo message ID (links to EmailDelivery.providerMessageId)
+  providerMessageId String?  @map("provider_message_id")
+  deliveryId       String?  @map("delivery_id")
+  /// Event type from Brevo (delivered, soft_bounce, hard_bounce, etc.)
+  eventType        String   @map("event_type")
+  /// Brevo-supplied timestamp
+  eventTimestamp   DateTime? @map("event_timestamp")
+  /// Raw JSON payload from webhook (stripped of sensitive headers)
+  rawPayload       Json     @map("raw_payload")
+  /// Idempotency key to prevent duplicate processing
+  deduplicationKey String   @unique @map("deduplication_key")
+  processedAt      DateTime @default(now()) @map("processed_at")
+
+  delivery EmailDelivery? @relation(fields: [deliveryId], references: [id], onDelete: SetNull)
+
+  @@index([providerMessageId])
+  @@index([deliveryId])
+  @@index([eventType])
+  @@index([processedAt])
+  @@map("email_provider_events")
 }
 
 // =============================================================================
