@@ -160,6 +160,22 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'email_deliveries', action: 'retry',           code: 'email_deliveries.retry',           name: 'Retry email deliveries',         description: 'Trigger manual retry of failed email deliveries' },
 
   // -------------------------------------------------------------------------
+  // AI and Multilingual Services — Phase 11
+  // -------------------------------------------------------------------------
+  { module: 'ai', action: 'use',                 code: 'ai.use',                 name: 'Use AI features',               description: 'Access AI agricultural and platform assistants' },
+  { module: 'ai', action: 'translate',            code: 'ai.translate',            name: 'Use AI translation',            description: 'Translate content using AI' },
+  { module: 'ai', action: 'search',               code: 'ai.search',               name: 'Use AI search',                 description: 'Use AI-assisted search' },
+  { module: 'ai', action: 'summarize_advisory',   code: 'ai.summarize_advisory',   name: 'Summarize advisories',          description: 'Generate AI summaries of agricultural advisories' },
+  { module: 'ai', action: 'view_conversations',   code: 'ai.view_conversations',   name: 'View own AI conversations',     description: 'View own AI conversation history' },
+  { module: 'ai', action: 'view_usage',           code: 'ai.view_usage',           name: 'View own AI usage',             description: 'View own AI usage statistics' },
+  { module: 'ai', action: 'admin_usage',          code: 'ai.admin_usage',          name: 'View all AI usage',             description: 'View institution-wide AI usage and costs' },
+  { module: 'ai', action: 'admin_settings',       code: 'ai.admin_settings',       name: 'Manage AI settings',            description: 'Configure AI limits and feature flags' },
+  { module: 'ai.knowledge', action: 'view',       code: 'ai.knowledge.view',       name: 'View knowledge sources',        description: 'View approved AI knowledge sources' },
+  { module: 'ai.knowledge', action: 'create',     code: 'ai.knowledge.create',     name: 'Create knowledge sources',      description: 'Create draft AI knowledge sources' },
+  { module: 'ai.knowledge', action: 'approve',    code: 'ai.knowledge.approve',    name: 'Approve knowledge sources',     description: 'Approve and publish AI knowledge sources' },
+  { module: 'ai.advisory_draft', action: 'review', code: 'ai.advisory_draft.review', name: 'Review AI advisory drafts',  description: 'Approve or reject AI-generated advisory drafts' },
+
+  // -------------------------------------------------------------------------
   // Media — Phase 10 (Cloudinary)
   // -------------------------------------------------------------------------
   { module: 'media', action: 'upload',         code: 'media.upload',         name: 'Upload media',          description: 'Upload images and media to Cloudinary' },

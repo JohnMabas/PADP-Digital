@@ -124,8 +124,14 @@ export const env = {
   // -------------------------------------------------------------------------
   // Google Gemini AI — optional until Phase 8
   // -------------------------------------------------------------------------
-  GEMINI_API_KEY: optionalEnv('GEMINI_API_KEY'),
-  GEMINI_MODEL: optionalEnv('GEMINI_MODEL', 'gemini-1.5-flash'),
+  // Phase 11 — Google Gemini AI
+  GEMINI_API_KEY:              optionalEnv('GEMINI_API_KEY'),
+  GEMINI_MODEL:                optionalEnv('GEMINI_MODEL', 'gemini-1.5-flash'),
+  GEMINI_MAX_OUTPUT_TOKENS:    optionalIntEnv('GEMINI_MAX_OUTPUT_TOKENS', 2048),
+  GEMINI_TEMPERATURE:          optionalEnv('GEMINI_TEMPERATURE', '0.4'),
+  GEMINI_REQUEST_TIMEOUT_MS:   optionalIntEnv('GEMINI_REQUEST_TIMEOUT_MS', 30000),
+  GEMINI_DAILY_USAGE_LIMIT:    optionalIntEnv('GEMINI_DAILY_USAGE_LIMIT', 100),
+  GEMINI_ENABLED:              optionalBoolEnv('GEMINI_ENABLED', false),
 
   // -------------------------------------------------------------------------
   // Feature flags
