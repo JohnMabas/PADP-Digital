@@ -419,6 +419,17 @@ enum EmailDeliveryStatus {
   @@map("email_delivery_status")
 }
 
+/// Report export lifecycle status. Added Phase 9.
+enum ReportExportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  EXPIRED
+
+  @@map("report_export_status")
+}
+
 /// Support ticket lifecycle status.
 enum TicketStatus {
   OPEN
@@ -651,6 +662,8 @@ model User {
   notificationPreference NotificationPreference?
   /// Phase 8 — email deliveries sent to this user
   emailDeliveries       EmailDelivery[]
+  /// Phase 9 — report exports requested by this user
+  reportExports         ReportExport[]
   /// Phase 6 — visits created by this user
   visitsCreated         ExtensionVisit[]       @relation("VisitCreator")
   /// Phase 6 — field observations recorded by this user
@@ -1029,6 +1042,9 @@ model Farmer {
   @@index([registrationStatus])
   @@index([isActive])
   @@index([deletedAt])
+  /// Phase 9 — analytics date index
+  @@index([createdAt])
+  @@index([registrationDate])
   @@map("farmers")
 }
 
@@ -2129,6 +2145,35 @@ model EmailProviderEvent {
   @@index([eventType])
   @@index([processedAt])
   @@map("email_provider_events")
+}
+
+/// A report export request. Added Phase 9.
+/// Tracks synchronous and asynchronous CSV/Excel report generations.
+model ReportExport {
+  id              String              @id @default(uuid())
+  requestedById   String              @map("requested_by_id")
+  reportType      String              @map("report_type")
+  exportFormat    String              @map("export_format") // csv | xlsx
+  /// JSON object: filters applied to this report
+  filters         Json                @map("filters")
+  status          ReportExportStatus  @default(PENDING) @map("status")
+  /// For synchronous exports: null (streamed). For async: file ref.
+  fileRef         String?             @map("file_ref")
+  rowCount        Int?                @map("row_count")
+  failureReason   String?             @map("failure_reason")
+  completedAt     DateTime?           @map("completed_at")
+  expiresAt       DateTime?           @map("expires_at")
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+
+  requestedBy User @relation(fields: [requestedById], references: [id], onDelete: Restrict)
+
+  @@index([requestedById])
+  @@index([reportType])
+  @@index([status])
+  @@index([createdAt])
+  @@index([expiresAt])
+  @@map("report_exports")
 }
 
 // =============================================================================
