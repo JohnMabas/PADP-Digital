@@ -361,3 +361,21 @@ npx prisma migrate dev --name revert_phase5
 **New tables (5):** `ai_conversations`, `ai_messages`, `ai_usage_logs`, `ai_knowledge_sources`, `ai_advisory_drafts`
 
 **Safe migration:** Adds enums and tables only. No existing data modified. Rollback: drop 5 tables and 7 enums.
+
+---
+
+### `20261213120000_phase12_ussd`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-13 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate deploy` |
+
+**New enums (2):** `ussd_session_status`, `ussd_registration_status`
+
+**New tables (4):** `ussd_sessions`, `ussd_registration_requests`, `ussd_registration_history`, `ussd_request_logs`
+
+**Key constraints:** `ussd_sessions.provider_session_id` UNIQUE, `ussd_registration_requests.request_ref` UNIQUE
+
+**Safe migration:** Adds enums and tables only. No existing data modified.
