@@ -93,11 +93,13 @@ export const env = {
   GOOGLE_CALLBACK_URL: optionalEnv('GOOGLE_CALLBACK_URL'),
 
   // -------------------------------------------------------------------------
-  // Cloudinary — optional until Phase 2
+  // Cloudinary — optional until Phase 10
   // -------------------------------------------------------------------------
-  CLOUDINARY_CLOUD_NAME: optionalEnv('CLOUDINARY_CLOUD_NAME'),
-  CLOUDINARY_API_KEY: optionalEnv('CLOUDINARY_API_KEY'),
-  CLOUDINARY_API_SECRET: optionalEnv('CLOUDINARY_API_SECRET'),
+  CLOUDINARY_CLOUD_NAME:    optionalEnv('CLOUDINARY_CLOUD_NAME'),
+  CLOUDINARY_API_KEY:       optionalEnv('CLOUDINARY_API_KEY'),
+  CLOUDINARY_API_SECRET:    optionalEnv('CLOUDINARY_API_SECRET'),
+  CLOUDINARY_FOLDER:        optionalEnv('CLOUDINARY_FOLDER', 'padp-digital'),
+  CLOUDINARY_MAX_FILE_SIZE_MB: optionalIntEnv('CLOUDINARY_MAX_FILE_SIZE_MB', 5),
 
   // -------------------------------------------------------------------------
   // Brevo email — optional until Phase 5

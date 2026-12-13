@@ -160,6 +160,16 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'email_deliveries', action: 'retry',           code: 'email_deliveries.retry',           name: 'Retry email deliveries',         description: 'Trigger manual retry of failed email deliveries' },
 
   // -------------------------------------------------------------------------
+  // Media — Phase 10 (Cloudinary)
+  // -------------------------------------------------------------------------
+  { module: 'media', action: 'upload',         code: 'media.upload',         name: 'Upload media',          description: 'Upload images and media to Cloudinary' },
+  { module: 'media', action: 'view',           code: 'media.view',           name: 'View media',            description: 'View media records and metadata' },
+  { module: 'media', action: 'delete',         code: 'media.delete',         name: 'Delete media',          description: 'Delete own media records' },
+  { module: 'media', action: 'delete_any',     code: 'media.delete_any',     name: 'Delete any media',      description: 'Delete any media record (admin)' },
+  { module: 'media', action: 'manage',         code: 'media.manage',         name: 'Manage media',          description: 'Upload, replace and delete media for any resource' },
+  { module: 'media', action: 'view_sensitive', code: 'media.view_sensitive', name: 'View sensitive media',  description: 'View private/restricted media records' },
+
+  // -------------------------------------------------------------------------
   // Analytics and Reporting — Phase 9
   // -------------------------------------------------------------------------
   { module: 'analytics', action: 'dashboard',  code: 'analytics.dashboard',  name: 'View analytics dashboard', description: 'View role-scoped analytics dashboard' },
