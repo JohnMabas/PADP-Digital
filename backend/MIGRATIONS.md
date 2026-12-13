@@ -345,3 +345,19 @@ npx prisma migrate dev --name revert_phase5
 **Safe migration:** Adds new enum and table only. No existing data modified.
 
 **Rollback:** Drop `media_records` table and `media_purpose` enum. Destructive — only safe in development.
+
+---
+
+### `20261213110000_phase11_ai_gemini`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-13 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate deploy` |
+
+**New enums (7):** `ai_feature_type`, `ai_conversation_status`, `ai_message_role`, `ai_request_status`, `knowledge_source_status`, `knowledge_source_category`, `ai_advisory_draft_status`
+
+**New tables (5):** `ai_conversations`, `ai_messages`, `ai_usage_logs`, `ai_knowledge_sources`, `ai_advisory_drafts`
+
+**Safe migration:** Adds enums and tables only. No existing data modified. Rollback: drop 5 tables and 7 enums.
