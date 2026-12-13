@@ -194,7 +194,7 @@ export async function reviewApplication(
             await notifyApplicationRejected({ recipientEmail: farmer.email, recipientName: `${farmer.firstName} ${farmer.lastName}`, applicationRef: existing.applicationRef, programmeName: prog?.name ?? '', reason: decisionReason ?? 'No reason provided', applicationId });
           }
         }
-      } catch (_e) { /* notification failure must not affect the response */ }
+      } catch { /* notification failure must not affect the response */ }
     })();
   }
 

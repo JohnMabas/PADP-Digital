@@ -18,6 +18,14 @@ function uid(req: Request): string {
 
 export async function ussdCallbackController(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    // Reject when USSD is not enabled
+    // (prevents accidental exposure of callback surface in unconfigured environments)
+    const { env } = await import('../../config/env');
+    if (!env.USSD_ENABLED && !env.ENABLE_USSD) {
+      res.status(503).json({ success: false, message: 'USSD service is not enabled.' });
+      return;
+    }
+
     const provider = getUSSDProvider();
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.headers)) { if (typeof v === 'string') headers[k.toLowerCase()] = v; }

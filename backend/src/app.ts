@@ -32,6 +32,7 @@ import {
   jsonParser,
   urlencodedParser,
   cookieParserMiddleware,
+  requestIdMiddleware,
   globalRateLimiter,
 } from './common/middleware/security';
 import { requestLogger } from './infrastructure/logging/requestLogger';
@@ -80,6 +81,11 @@ export function createApp(): Application {
   // -------------------------------------------------------------------------
   configureGoogleStrategy();
   app.use(passport.initialize());
+
+  // -------------------------------------------------------------------------
+  // 6. Request correlation ID
+  // -------------------------------------------------------------------------
+  app.use(requestIdMiddleware);
 
   // -------------------------------------------------------------------------
   // 7. Request logging

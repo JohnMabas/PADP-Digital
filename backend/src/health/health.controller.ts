@@ -20,6 +20,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import prisma from '../config/database';
 import { sendSuccess } from '../common/responses/apiResponse';
+import { env } from '../config/env';
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/health
@@ -38,9 +39,43 @@ export async function healthCheck(
       service: 'PADP Digital API',
       timestamp: new Date().toISOString(),
       uptime: Math.floor(process.uptime()),
+      environment: env.NODE_ENV,
     },
     'PADP Digital backend is running.'
   );
+}
+
+/**
+ * GET /api/v1/health/live
+ * Liveness probe: process is running.
+ */
+export async function livenessCheck(_req: Request, res: Response): Promise<void> {
+  res.status(200).json({
+    success: true,
+    message: 'Service is live.',
+    data: { status: 'live', timestamp: new Date().toISOString() },
+  });
+}
+
+/**
+ * GET /api/v1/health/ready
+ * Readiness probe: checks critical dependencies (database).
+ */
+export async function readinessCheck(_req: Request, res: Response): Promise<void> {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({
+      success: true,
+      message: 'Service is ready.',
+      data: { status: 'ready', database: 'connected', timestamp: new Date().toISOString() },
+    });
+  } catch {
+    res.status(503).json({
+      success: false,
+      message: 'Service is not ready.',
+      error: { code: 'NOT_READY' },
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------

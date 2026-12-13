@@ -2,7 +2,7 @@
 
 Backend service for the **Plateau Agricultural Development Programme (PADP) Digital** platform. Built with Node.js, Express.js and TypeScript, backed by PostgreSQL via Prisma ORM and hosted on Render with Aiven PostgreSQL.
 
-> **Status:** Phase 3 complete — Authentication (email/password + Google OAuth), server-side sessions with HTTP-only cookies, email verification, password reset, and authentication middleware are all implemented and tested.
+> **Status:** Phase 14 integration hardening completed in codebase. Phases 1–13 modules are present; automated checks pass locally (typecheck, lint with warnings, tests, build, Prisma validation). Live external-service and production-database verification still require real credentials/environment.
 
 ---
 
@@ -270,7 +270,18 @@ All responses use this envelope:
 | Build command | `npm ci && npx prisma generate && npm run build` |
 | Start command | `node dist/server.js` |
 | Release command | `npx prisma migrate deploy` |
-| Health check path | `/api/v1/health` |
+| Health check path | `/api/v1/health/live` (or `/api/v1/health`) |
+
+If email delivery is enabled as a separate process, deploy a worker using:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm ci && npx prisma generate && npm run build` |
+| Start command | `npm run worker:email` |
+
+Worker requires `EMAIL_WORKER_ENABLED=true` and valid Brevo/database configuration. Do not run the worker twice against the same queue without confirming idempotency/operational needs.
+
+**Pre-deploy checklist (production):** set required env vars, confirm Aiven PostgreSQL SSL `DATABASE_URL`, run migrations with `prisma migrate deploy` only during controlled release, confirm CORS `FRONTEND_URL`, and verify health/readiness after deploy.
 
 ---
 
@@ -284,25 +295,11 @@ See `DATABASE.md` for the full database architecture documentation.
 
 ## Development phases
 
-This backend is built in phases. Each phase adds a specific set of modules:
+Phases 1–13 modules are implemented in the codebase (foundation, DB, auth/RBAC, farmers, extension, programmes, notifications/Brevo, analytics/reporting, media/Cloudinary, AI/Gemini, USSD, customer care). Phase 14 focused on integration, security hardening, verification, and deployment readiness.
 
-| Phase | Content | Status |
-|---|---|---|
-| **B1** | Phase 1 — Foundation (Express, TypeScript, Joi, Prisma config, health endpoint) | ✅ Complete |
-| **B2** | Phase 2 — Database architecture and all core models | ✅ Complete |
-| **B3** | Phase 3 — Authentication (email/password + Google OAuth, sessions, cookies) | ✅ Complete |
-| **B4 (next)** | Organisation, geography and staff management APIs | Pending |
-| **B5** | Farmer registry APIs | Pending |
-| **B6** | Extension services APIs | Pending |
-| **B7** | Notifications and Brevo email | Pending |
-| **B8** | Programme management | Pending |
-| **B9** | Reporting and dashboards | Pending |
-| **B10** | Gemini multilingual and AI search | Pending |
-| **B11** | Customer care | Pending |
-| **B12** | USSD integration (future) | Pending |
-| **B4 — REMOVED** | ~~Agricultural Input Management~~ — removed from project scope | N/A |
+**Scope note:** Agricultural Input and Inventory Management is permanently removed and must not be reintroduced.
 
-Do not begin a new phase without explicit instruction.
+See `PHASE14_COMPLETION_REPORT.md` for the final integration/QA/deployment readiness report.
 
 ---
 

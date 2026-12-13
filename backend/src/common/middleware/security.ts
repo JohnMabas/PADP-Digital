@@ -21,6 +21,8 @@ import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import express from 'express';
+import { randomUUID } from 'crypto';
+import type { Request, Response, NextFunction } from 'express';
 import { corsConfig, rateLimitConfig, bodyParserConfig } from '../../config/app.config';
 
 // ---------------------------------------------------------------------------
@@ -93,6 +95,19 @@ export const urlencodedParser = express.urlencoded({
  * is introduced.
  */
 export const cookieParserMiddleware = cookieParser();
+
+/**
+ * Attaches a request correlation ID for tracing logs.
+ * Uses incoming X-Request-Id when present, otherwise generates one.
+ */
+export function requestIdMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const incoming = req.header('x-request-id');
+  const requestId = incoming && incoming.trim() ? incoming.trim().slice(0, 128) : randomUUID();
+  (req as Request & { requestId?: string }).requestId = requestId;
+  res.setHeader('x-request-id', requestId);
+  next();
+}
+
 
 // ---------------------------------------------------------------------------
 // Rate limiters

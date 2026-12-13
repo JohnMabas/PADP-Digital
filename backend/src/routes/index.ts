@@ -16,7 +16,7 @@
 
 import { Router } from 'express';
 import { healthRateLimiter } from '../common/middleware/security';
-import { healthCheck, databaseCheck } from '../health/health.controller';
+import { healthCheck, databaseCheck, livenessCheck, readinessCheck } from '../health/health.controller';
 import { authRouter } from '../modules/auth/auth.routes';
 import { rbacRouter } from '../modules/rbac/rbac.routes';
 import { farmersRouter, cropsRouter } from '../modules/farmers/farmers.routes';
@@ -46,6 +46,8 @@ export const apiRouter = Router();
 
 // Health checks
 apiRouter.get('/health', healthRateLimiter, healthCheck);
+apiRouter.get('/health/live', healthRateLimiter, livenessCheck);
+apiRouter.get('/health/ready', healthRateLimiter, readinessCheck);
 apiRouter.get('/health/db', healthRateLimiter, databaseCheck);
 
 // Authentication — Phase 3

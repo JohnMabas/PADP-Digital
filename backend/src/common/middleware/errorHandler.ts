@@ -34,12 +34,14 @@ export function errorHandler(
   _next: NextFunction
 ): void {
   // Always log the full error server-side
+  const requestId = (req as Request & { requestId?: string }).requestId;
   errorLog.error(
     {
       err,
+      requestId,
       path: req.path,
       method: req.method,
-      // userId is added in Phase B2 when auth is in place
+      userId: req.user?.id,
     },
     `Unhandled error: ${err.message}`
   );

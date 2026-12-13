@@ -21,9 +21,11 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
   res.on('finish', () => {
     const durationMs = Date.now() - startTime;
     const level = res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info';
+    const requestId = (req as Request & { requestId?: string }).requestId;
 
     requestLog[level](
       {
+        requestId,
         method: req.method,
         path: req.path,
         status: res.statusCode,
