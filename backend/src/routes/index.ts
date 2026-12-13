@@ -36,6 +36,7 @@ import {
   brevoWebhookRouter,
 } from '../modules/notifications/notifications.routes';
 import { analyticsRouter, reportsRouter } from '../modules/analytics/analytics.routes';
+import { mediaRouter } from '../modules/media/media.routes';
 
 
 export const apiRouter = Router();
@@ -70,6 +71,9 @@ apiRouter.use('/programme-beneficiaries', programmeBeneficiariesRouter);
 apiRouter.use('/programme-activities', programmeActivitiesRouter);
 apiRouter.use('/programme-attendance', programmeAttendanceRouter);
 apiRouter.use('/programme-outcomes', programmeOutcomesRouter);
+
+// Media — Phase 10
+apiRouter.use('/media', mediaRouter);
 
 // Analytics and Reporting — Phase 9
 apiRouter.use('/analytics', analyticsRouter);
