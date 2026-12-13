@@ -160,6 +160,21 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'email_deliveries', action: 'retry',           code: 'email_deliveries.retry',           name: 'Retry email deliveries',         description: 'Trigger manual retry of failed email deliveries' },
 
   // -------------------------------------------------------------------------
+  // Analytics and Reporting — Phase 9
+  // -------------------------------------------------------------------------
+  { module: 'analytics', action: 'dashboard',  code: 'analytics.dashboard',  name: 'View analytics dashboard', description: 'View role-scoped analytics dashboard' },
+  { module: 'analytics', action: 'farmers',    code: 'analytics.farmers',    name: 'View farmer analytics',    description: 'View farmer registry analytics and statistics' },
+  { module: 'analytics', action: 'extension',  code: 'analytics.extension',  name: 'View extension analytics', description: 'View extension service analytics and statistics' },
+  { module: 'analytics', action: 'programmes', code: 'analytics.programmes', name: 'View programme analytics', description: 'View programme and beneficiary analytics' },
+  { module: 'analytics', action: 'geography',  code: 'analytics.geography',  name: 'View geographical analytics', description: 'View geographical distribution analytics' },
+  { module: 'analytics', action: 'kpi',        code: 'analytics.kpi',        name: 'View KPI metrics',         description: 'View performance indicator metrics' },
+  { module: 'reports',   action: 'view',       code: 'reports.view',         name: 'View reports',             description: 'View operational reports within authorised scope' },
+  { module: 'reports',   action: 'export',     code: 'reports.export',       name: 'Export reports',           description: 'Export report data to CSV or Excel format' },
+  { module: 'reports',   action: 'export_sensitive', code: 'reports.export_sensitive', name: 'Export sensitive reports', description: 'Export reports containing restricted personal data' },
+  { module: 'reports',   action: 'view_institutional', code: 'reports.view_institutional', name: 'View institution-wide reports', description: 'View reports across all zones and departments' },
+  { module: 'reports',   action: 'history',    code: 'reports.history',      name: 'View report history',      description: 'View report export history' },
+
+  // -------------------------------------------------------------------------
   // Customer care / support
   // -------------------------------------------------------------------------
   { module: 'support', action: 'view',    code: 'support.view',    name: 'View support tickets',   description: 'View assigned support tickets' },

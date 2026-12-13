@@ -57,7 +57,8 @@
     "passport-google-oauth20": "^2.0.0",
     "pino": "^9.5.0",
     "pino-pretty": "^13.0.0",
-    "uuid": "^11.0.3"
+    "uuid": "^11.0.3",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
