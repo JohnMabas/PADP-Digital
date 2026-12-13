@@ -379,3 +379,23 @@ npx prisma migrate dev --name revert_phase5
 **Key constraints:** `ussd_sessions.provider_session_id` UNIQUE, `ussd_registration_requests.request_ref` UNIQUE
 
 **Safe migration:** Adds enums and tables only. No existing data modified.
+
+---
+
+### `20261213130000_phase13_customer_care`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-13 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate deploy` |
+
+**Extended enums:** `ticket_status` (+3 values), `ticket_channel` (+4 values)
+
+**New enums (2):** `ticket_message_type`, `escalation_status`
+
+**Extended table:** `support_tickets` — 12 new columns (categoryId, departmentId, unregisteredName/Phone/Location, resolutionSummary, resolvedById, reopenedAt/ById, reopenCount, relatedEnquiryId)
+
+**New tables (6):** `customer_care_categories` (pre-seeded 10 defaults), `customer_care_messages`, `customer_care_status_history`, `customer_care_assignment_history`, `customer_care_escalations`, `customer_care_sla_configs`
+
+**Safe migration:** New columns on `support_tickets` are all nullable or have defaults. No existing data modified.
