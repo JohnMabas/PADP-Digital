@@ -419,6 +419,20 @@ enum EmailDeliveryStatus {
   @@map("email_delivery_status")
 }
 
+/// Purpose/category of a media record. Added Phase 10.
+enum MediaPurpose {
+  FARMER_PROFILE
+  STAFF_PROFILE
+  PROGRAMME_MEDIA
+  ADVISORY_MEDIA
+  FIELD_OBSERVATION
+  EXTENSION_VISIT_EVIDENCE
+  ANNOUNCEMENT_MEDIA
+  OTHER
+
+  @@map("media_purpose")
+}
+
 /// Report export lifecycle status. Added Phase 9.
 enum ReportExportStatus {
   PENDING
@@ -664,6 +678,8 @@ model User {
   emailDeliveries       EmailDelivery[]
   /// Phase 9 — report exports requested by this user
   reportExports         ReportExport[]
+  /// Phase 10 — media uploaded by this user
+  mediaRecords          MediaRecord[]  @relation("MediaUploader")
   /// Phase 6 — visits created by this user
   visitsCreated         ExtensionVisit[]       @relation("VisitCreator")
   /// Phase 6 — field observations recorded by this user
@@ -2174,6 +2190,53 @@ model ReportExport {
   @@index([createdAt])
   @@index([expiresAt])
   @@map("report_exports")
+}
+
+/// A media record linking a Cloudinary asset to a platform resource. Added Phase 10.
+/// Stores Cloudinary metadata; never stores binary data or API secrets.
+model MediaRecord {
+  id               String        @id @default(uuid())
+  /// Cloudinary public ID (used for all Cloudinary operations)
+  publicId         String        @unique @map("public_id")
+  /// Cloudinary secure HTTPS delivery URL
+  secureUrl        String        @map("secure_url")
+  /// Cloudinary resource type (image / video / raw)
+  resourceType     String        @default("image") @map("resource_type")
+  /// File format (jpg, png, webp, etc.)
+  format           String        @map("format")
+  /// Original filename as supplied at upload
+  originalFilename String?       @map("original_filename")
+  /// File size in bytes
+  bytes            Int           @map("bytes")
+  /// Image width in pixels (null for non-image)
+  width            Int?          @map("width")
+  /// Image height in pixels (null for non-image)
+  height           Int?          @map("height")
+  /// Purpose/category of this media
+  purpose          MediaPurpose  @map("purpose")
+  /// Cloudinary folder path
+  folder           String        @map("folder")
+  /// ID of the user who uploaded this media
+  uploadedById     String        @map("uploaded_by_id")
+  /// Type of the platform resource this media belongs to (e.g. 'Farmer', 'Programme')
+  resourceType2    String?       @map("resource_entity_type")
+  /// ID of the platform resource this media belongs to
+  resourceId       String?       @map("resource_entity_id")
+  /// Whether this media has been soft-deleted (Cloudinary asset still exists until cleanup)
+  isDeleted        Boolean       @default(false) @map("is_deleted")
+  deletedAt        DateTime?     @map("deleted_at")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  uploadedBy User @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([uploadedById])
+  @@index([purpose])
+  @@index([resourceType2, resourceId])
+  @@index([publicId])
+  @@index([isDeleted])
+  @@index([createdAt])
+  @@map("media_records")
 }
 
 // =============================================================================
