@@ -541,14 +541,36 @@ enum ReportExportStatus {
   @@map("report_export_status")
 }
 
+/// Message type for customer care ticket messages. Added Phase 13.
+enum TicketMessageType {
+  FARMER_RESPONSE
+  STAFF_INTERNAL_NOTE
+  DEPARTMENT_RESPONSE
+  SYSTEM_MESSAGE
+
+  @@map("ticket_message_type")
+}
+
+/// Escalation status. Added Phase 13.
+enum EscalationStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+
+  @@map("escalation_status")
+}
+
 /// Support ticket lifecycle status.
 enum TicketStatus {
   OPEN
   ASSIGNED
   IN_PROGRESS
+  WAITING_FOR_FARMER
+  WAITING_FOR_DEPARTMENT
   ESCALATED
   RESOLVED
   CLOSED
+  REOPENED
 
   @@map("ticket_status")
 }
@@ -569,6 +591,10 @@ enum TicketChannel {
   USSD
   PHONE
   IN_PERSON
+  WEB
+  EMAIL
+  ADMIN_CREATED
+  STAFF_ASSISTED
 
   @@map("ticket_channel")
 }
@@ -769,6 +795,12 @@ model User {
   supportTicketsAssigned SupportTicket[]       @relation("TicketAssignee")
   supportTicketsSubmitted SupportTicket[]      @relation("TicketSubmitter")
   ticketResponses       TicketResponse[]
+  /// Phase 13 — customer care messages authored by this user
+  customerCareMessages  CustomerCareMessage[] @relation("MessageAuthor")
+  /// Phase 13 — tickets resolved by this user
+  ticketsResolved       SupportTicket[] @relation("TicketResolver")
+  /// Phase 13 — tickets reopened by this user
+  ticketsReopened       SupportTicket[] @relation("TicketReopener")
   /// Phase 8 — notification preferences
   notificationPreference NotificationPreference?
   /// Phase 8 — email deliveries sent to this user
@@ -931,6 +963,7 @@ model Department {
   head             User?             @relation("DepartmentHead", fields: [headUserId], references: [id], onDelete: SetNull)
   staffAssignments StaffAssignment[]
   programmes       Programme[]
+  customerCareTickets SupportTicket[] @relation("TicketDepartment")
 
   @@index([isActive])
   @@map("departments")
@@ -2586,20 +2619,46 @@ model SupportTicket {
   assignedAt      DateTime?      @map("assigned_at")
   resolvedAt      DateTime?      @map("resolved_at")
   closedAt        DateTime?      @map("closed_at")
+  /// Phase 13 extensions
+  categoryId      String?        @map("category_id")
+  departmentId    String?        @map("department_id")
+  zoneId          String?        @map("zone_id")
+  /// For unregistered individuals
+  unregisteredName  String?      @map("unregistered_name")
+  unregisteredPhone String?      @map("unregistered_phone")
+  unregisteredLocation String?   @map("unregistered_location")
+  resolutionSummary String?      @map("resolution_summary")
+  resolvedById    String?        @map("resolved_by_id")
+  reopenedAt      DateTime?      @map("reopened_at")
+  reopenedById    String?        @map("reopened_by_id")
+  reopenCount     Int            @default(0) @map("reopen_count")
+  /// Link to a related FarmerEnquiry (referral to extension services)
+  relatedEnquiryId String?       @map("related_enquiry_id")
   createdAt       DateTime       @default(now()) @map("created_at")
   updatedAt       DateTime       @updatedAt @map("updated_at")
 
   farmer      Farmer? @relation("FarmerTickets", fields: [farmerId], references: [id], onDelete: SetNull)
   submittedBy User?   @relation("TicketSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
   assignedTo  User?   @relation("TicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  resolvedBy  User?   @relation("TicketResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  reopenedBy  User?   @relation("TicketReopener", fields: [reopenedById], references: [id], onDelete: SetNull)
+  category    CustomerCareCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  department  Department? @relation("TicketDepartment", fields: [departmentId], references: [id], onDelete: SetNull)
 
-  responses TicketResponse[]
+  responses        TicketResponse[]
+  messages         CustomerCareMessage[]
+  statusHistory    CustomerCareStatusHistory[]
+  assignmentHistory CustomerCareAssignmentHistory[]
+  escalations      CustomerCareEscalation[]
+  attachments      CustomerCareAttachment[]
 
   @@index([farmerId])
   @@index([submittedById])
   @@index([assignedToId])
   @@index([status])
   @@index([priority])
+  @@index([categoryId])
+  @@index([departmentId])
   @@index([createdAt])
   @@map("support_tickets")
 }
@@ -2728,4 +2787,140 @@ model USSDRequestLog {
   @@index([requestType])
   @@index([createdAt])
   @@map("ussd_request_logs")
+}
+
+// =============================================================================
+// SECTION — PHASE 13: FARMER CUSTOMER CARE
+// =============================================================================
+
+/// A configurable ticket category. Added Phase 13.
+model CustomerCareCategory {
+  id          String   @id @default(uuid())
+  name        String   @unique @map("name")
+  description String?  @map("description")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  supportTickets SupportTicket[]
+
+  @@index([isActive])
+  @@map("customer_care_categories")
+}
+
+/// A message on a customer care ticket. Added Phase 13.
+/// Separates farmer-visible responses from internal staff notes.
+model CustomerCareMessage {
+  id          String              @id @default(uuid())
+  ticketId    String              @map("ticket_id")
+  authorId    String              @map("author_id")
+  content     String              @map("content")
+  messageType TicketMessageType   @default(STAFF_INTERNAL_NOTE) @map("message_type")
+  createdAt   DateTime            @default(now()) @map("created_at")
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User           @relation("MessageAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([messageType])
+  @@index([createdAt])
+  @@map("customer_care_messages")
+}
+
+/// Immutable log of ticket status changes. Added Phase 13.
+model CustomerCareStatusHistory {
+  id           String   @id @default(uuid())
+  ticketId     String   @map("ticket_id")
+  actorId      String   @map("actor_id")
+  fromStatus   String   @map("from_status")
+  toStatus     String   @map("to_status")
+  reason       String?  @map("reason")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([createdAt])
+  @@map("customer_care_status_history")
+}
+
+/// Immutable log of ticket assignment changes. Added Phase 13.
+model CustomerCareAssignmentHistory {
+  id               String    @id @default(uuid())
+  ticketId         String    @map("ticket_id")
+  assignedById     String    @map("assigned_by_id")
+  fromOfficerId    String?   @map("from_officer_id")
+  toOfficerId      String?   @map("to_officer_id")
+  fromDepartmentId String?   @map("from_department_id")
+  toDepartmentId   String?   @map("to_department_id")
+  reason           String?   @map("reason")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([createdAt])
+  @@map("customer_care_assignment_history")
+}
+
+/// Ticket escalation record. Added Phase 13.
+model CustomerCareEscalation {
+  id               String            @id @default(uuid())
+  ticketId         String            @map("ticket_id")
+  escalatedById    String            @map("escalated_by_id")
+  escalatedToId    String?           @map("escalated_to_id")
+  escalatedToDeptId String?          @map("escalated_to_dept_id")
+  reason           String            @map("reason")
+  status           EscalationStatus  @default(OPEN) @map("status")
+  resolvedAt       DateTime?         @map("resolved_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("customer_care_escalations")
+}
+
+/// Cloudinary attachment on a customer care ticket. Added Phase 13.
+model CustomerCareAttachment {
+  id          String   @id @default(uuid())
+  ticketId    String   @map("ticket_id")
+  uploadedById String  @map("uploaded_by_id")
+  publicId    String   @unique @map("public_id")
+  secureUrl   String   @map("secure_url")
+  format      String   @map("format")
+  bytes       Int      @map("bytes")
+  originalFilename String? @map("original_filename")
+  isDeleted   Boolean  @default(false) @map("is_deleted")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([isDeleted])
+  @@map("customer_care_attachments")
+}
+
+/// SLA configuration per category or priority. Added Phase 13.
+/// [REQUIRES PADP VALIDATION] — official response targets must be approved.
+model CustomerCareSLAConfig {
+  id                    String    @id @default(uuid())
+  /// Applies to this priority level (null = applies to all)
+  priority              String?   @map("priority")
+  /// Applies to this category ID (null = applies to all)
+  categoryId            String?   @map("category_id")
+  /// Target first response time in minutes
+  responseTargetMinutes Int       @map("response_target_minutes")
+  /// Target resolution time in minutes
+  resolutionTargetMinutes Int     @map("resolution_target_minutes")
+  isActive              Boolean   @default(true) @map("is_active")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@index([priority])
+  @@index([categoryId])
+  @@map("customer_care_sla_configs")
 }
