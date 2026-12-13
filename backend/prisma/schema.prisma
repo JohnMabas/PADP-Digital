@@ -495,6 +495,27 @@ enum AIAdvisoryDraftStatus {
   @@map("ai_advisory_draft_status")
 }
 
+/// USSD session lifecycle status. Added Phase 12.
+enum USSDSessionStatus {
+  ACTIVE
+  EXPIRED
+  TERMINATED
+  ERROR
+
+  @@map("ussd_session_status")
+}
+
+/// USSD registration request status. Added Phase 12.
+enum USSDRegistrationStatus {
+  PENDING_VERIFICATION
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  LINKED_TO_EXISTING
+
+  @@map("ussd_registration_status")
+}
+
 /// Purpose/category of a media record. Added Phase 10.
 enum MediaPurpose {
   FARMER_PROFILE
@@ -2599,4 +2620,112 @@ model TicketResponse {
   @@index([ticketId])
   @@index([responderId])
   @@map("ticket_responses")
+}
+
+// =============================================================================
+// SECTION — PHASE 12: USSD INTEGRATION
+// =============================================================================
+
+/// A USSD session. Added Phase 12. Uses PostgreSQL for persistence across Render restarts.
+model USSDSession {
+  id               String            @id @default(uuid())
+  /// Provider-supplied session identifier (unique per provider session)
+  providerSessionId String           @unique @map("provider_session_id")
+  /// Caller's phone number (MSISDN)
+  callerPhone      String            @map("caller_phone")
+  /// Current menu state (e.g. "MAIN", "REGISTER_NAME", "ADVISORY_LIST")
+  menuState        String            @default("MAIN") @map("menu_state")
+  selectedLanguage String            @default("en") @map("selected_language")
+  status           USSDSessionStatus @default(ACTIVE) @map("status")
+  /// Temporary data collected across menu steps (JSON — no PII)
+  sessionData      Json?             @map("session_data")
+  requestCount     Int               @default(0) @map("request_count")
+  /// Idempotency: last processed input to detect duplicate callbacks
+  lastInput        String?           @map("last_input")
+  startedAt        DateTime          @default(now()) @map("started_at")
+  lastActivityAt   DateTime          @default(now()) @map("last_activity_at")
+  expiresAt        DateTime          @map("expires_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  registrationRequests USSDRegistrationRequest[]
+  requestLogs          USSDRequestLog[]
+
+  @@index([providerSessionId])
+  @@index([callerPhone])
+  @@index([status])
+  @@index([expiresAt])
+  @@map("ussd_sessions")
+}
+
+/// A farmer registration request submitted via USSD. Added Phase 12.
+/// Does NOT create a Farmer record automatically — an officer must review and approve.
+model USSDRegistrationRequest {
+  id              String                  @id @default(uuid())
+  /// Unique reference returned to the farmer. Format: PADP-REQ-XXXXXXXX
+  requestRef      String                  @unique @map("request_ref")
+  sessionId       String?                 @map("session_id")
+  callerPhone     String                  @map("caller_phone")
+  fullName        String                  @map("full_name")
+  /// Geographical selections made during the USSD flow
+  zoneId          String?                 @map("zone_id")
+  blockId         String?                 @map("block_id")
+  cellId          String?                 @map("cell_id")
+  villageId       String?                 @map("village_id")
+  mainCrop        String?                 @map("main_crop")
+  status          USSDRegistrationStatus  @default(PENDING_VERIFICATION) @map("status")
+  reviewNotes     String?                 @map("review_notes")
+  /// ID of the existing Farmer record if linked instead of creating new
+  linkedFarmerId  String?                 @map("linked_farmer_id")
+  reviewedById    String?                 @map("reviewed_by_id")
+  reviewedAt      DateTime?               @map("reviewed_at")
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+
+  session    USSDSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  history    USSDRegistrationHistory[]
+
+  @@index([requestRef])
+  @@index([callerPhone])
+  @@index([status])
+  @@index([createdAt])
+  @@map("ussd_registration_requests")
+}
+
+/// Immutable history of USSD registration request status changes. Added Phase 12.
+model USSDRegistrationHistory {
+  id           String   @id @default(uuid())
+  requestId    String   @map("request_id")
+  fromStatus   String   @map("from_status")
+  toStatus     String   @map("to_status")
+  action       String   @map("action")
+  actorId      String?  @map("actor_id")
+  reason       String?  @map("reason")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  request USSDRegistrationRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([requestId])
+  @@index([createdAt])
+  @@map("ussd_registration_history")
+}
+
+/// USSD request processing log. Added Phase 12.
+model USSDRequestLog {
+  id              String    @id @default(uuid())
+  sessionId       String?   @map("session_id")
+  providerSessionId String? @map("provider_session_id")
+  requestType     String    @map("request_type")
+  menuState       String?   @map("menu_state")
+  processingStatus String   @map("processing_status")
+  errorCategory   String?   @map("error_category")
+  durationMs      Int?      @map("duration_ms")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  session USSDSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId])
+  @@index([requestType])
+  @@index([createdAt])
+  @@map("ussd_request_logs")
 }
