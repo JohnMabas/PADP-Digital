@@ -209,12 +209,22 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'reports',   action: 'history',    code: 'reports.history',      name: 'View report history',      description: 'View report export history' },
 
   // -------------------------------------------------------------------------
-  // Customer care / support
+  // Customer care / support — Phase 13 (extends legacy Phase 2 support permissions)
   // -------------------------------------------------------------------------
   { module: 'support', action: 'view',    code: 'support.view',    name: 'View support tickets',   description: 'View assigned support tickets' },
   { module: 'support', action: 'assign',  code: 'support.assign',  name: 'Assign support tickets', description: 'Assign and escalate support tickets' },
   { module: 'support', action: 'respond', code: 'support.respond', name: 'Respond to tickets',     description: 'Post responses and internal notes on tickets' },
   { module: 'support', action: 'resolve', code: 'support.resolve', name: 'Resolve support tickets', description: 'Mark tickets resolved or closed' },
+  // Phase 13 — granular customer care permissions
+  { module: 'support', action: 'create',         code: 'support.create',         name: 'Create support tickets',       description: 'Create customer care tickets on behalf of farmers' },
+  { module: 'support', action: 'view_all',        code: 'support.view_all',        name: 'View all tickets',             description: 'View all customer care tickets institution-wide' },
+  { module: 'support', action: 'escalate',        code: 'support.escalate',        name: 'Escalate tickets',             description: 'Escalate tickets to supervisors or departments' },
+  { module: 'support', action: 'reopen',          code: 'support.reopen',          name: 'Reopen tickets',               description: 'Reopen resolved or closed tickets' },
+  { module: 'support', action: 'close',           code: 'support.close',           name: 'Close tickets',                description: 'Mark tickets closed' },
+  { module: 'support', action: 'manage_config',   code: 'support.manage_config',   name: 'Manage support configuration', description: 'Manage ticket categories and SLA configurations' },
+  { module: 'support', action: 'view_internal',   code: 'support.view_internal',   name: 'View internal notes',          description: 'View staff-only internal notes on tickets' },
+  { module: 'support', action: 'attach',          code: 'support.attach',          name: 'Upload ticket attachments',    description: 'Upload supporting files to customer care tickets' },
+  { module: 'support', action: 'analytics',       code: 'support.analytics',       name: 'View support analytics',       description: 'View customer care dashboard and analytics' },
 
   // -------------------------------------------------------------------------
   // System administration
