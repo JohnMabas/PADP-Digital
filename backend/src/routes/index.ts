@@ -38,6 +38,7 @@ import {
 import { analyticsRouter, reportsRouter } from '../modules/analytics/analytics.routes';
 import { mediaRouter } from '../modules/media/media.routes';
 import { aiRouter } from '../modules/ai/ai.routes';
+import { ussdRouter } from '../modules/ussd/ussd.routes';
 
 
 export const apiRouter = Router();
@@ -72,6 +73,9 @@ apiRouter.use('/programme-beneficiaries', programmeBeneficiariesRouter);
 apiRouter.use('/programme-activities', programmeActivitiesRouter);
 apiRouter.use('/programme-attendance', programmeAttendanceRouter);
 apiRouter.use('/programme-outcomes', programmeOutcomesRouter);
+
+// USSD — Phase 12
+apiRouter.use('/ussd', ussdRouter);
 
 // AI and Multilingual — Phase 11
 apiRouter.use('/ai', aiRouter);
