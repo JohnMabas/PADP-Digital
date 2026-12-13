@@ -37,6 +37,7 @@ import {
 } from '../modules/notifications/notifications.routes';
 import { analyticsRouter, reportsRouter } from '../modules/analytics/analytics.routes';
 import { mediaRouter } from '../modules/media/media.routes';
+import { aiRouter } from '../modules/ai/ai.routes';
 
 
 export const apiRouter = Router();
@@ -71,6 +72,9 @@ apiRouter.use('/programme-beneficiaries', programmeBeneficiariesRouter);
 apiRouter.use('/programme-activities', programmeActivitiesRouter);
 apiRouter.use('/programme-attendance', programmeAttendanceRouter);
 apiRouter.use('/programme-outcomes', programmeOutcomesRouter);
+
+// AI and Multilingual — Phase 11
+apiRouter.use('/ai', aiRouter);
 
 // Media — Phase 10
 apiRouter.use('/media', mediaRouter);
