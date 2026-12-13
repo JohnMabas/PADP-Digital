@@ -305,3 +305,23 @@ npx prisma migrate dev --name revert_phase5
 **Rollback notes:** Drop `email_provider_events`, `email_delivery_attempts`, `email_deliveries`, `notification_preferences`. Remove 4 columns from `notifications`. Drop 3 new enums. Destructive — only safe in development with no Phase 8 data.
 
 **Related seed changes:** None. Phase 8 records are created through the API.
+
+---
+
+### `20261213090000_phase9_analytics_reporting`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-13 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate deploy` (migration SQL written manually) |
+
+**New enum:** `report_export_status` (PENDING, PROCESSING, COMPLETED, FAILED, EXPIRED)
+
+**New indexes on `farmers` table:** `farmers_created_at_idx`, `farmers_registration_date_idx` — required for efficient date-range analytics queries.
+
+**New table:** `report_exports` — tracks report export requests with filters, format, status, row count, and expiry.
+
+**Safe migration:** Adds indexes and new table only. No existing data modified.
+
+**Rollback notes:** Drop `report_exports` table, drop `report_export_status` enum, drop two indexes. Safe in development.
