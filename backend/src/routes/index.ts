@@ -39,6 +39,7 @@ import { analyticsRouter, reportsRouter } from '../modules/analytics/analytics.r
 import { mediaRouter } from '../modules/media/media.routes';
 import { aiRouter } from '../modules/ai/ai.routes';
 import { ussdRouter } from '../modules/ussd/ussd.routes';
+import { customerCareRouter } from '../modules/customercare/cc.routes';
 
 
 export const apiRouter = Router();
@@ -74,6 +75,9 @@ apiRouter.use('/programme-activities', programmeActivitiesRouter);
 apiRouter.use('/programme-attendance', programmeAttendanceRouter);
 apiRouter.use('/programme-outcomes', programmeOutcomesRouter);
 
+// Customer Care — Phase 13
+apiRouter.use('/customer-care', customerCareRouter);
+
 // USSD — Phase 12
 apiRouter.use('/ussd', ussdRouter);
 
@@ -100,7 +104,6 @@ apiRouter.use('/webhooks/brevo', brevoWebhookRouter);
 // Phase B7:  apiRouter.use('/notifications', notificationsRouter);
 // Phase B8:  apiRouter.use('/programmes',    programmesRouter);
 // Phase B9:  apiRouter.use('/reports',       reportingRouter);
-// Phase B10: apiRouter.use('/customer-care', customerCareRouter);
 //
 // REMOVED:   Agricultural Input and Inventory Management has been removed
 //            from the PADP Digital project scope. Do not add input routes.
