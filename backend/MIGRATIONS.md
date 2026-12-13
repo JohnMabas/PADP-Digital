@@ -325,3 +325,23 @@ npx prisma migrate dev --name revert_phase5
 **Safe migration:** Adds indexes and new table only. No existing data modified.
 
 **Rollback notes:** Drop `report_exports` table, drop `report_export_status` enum, drop two indexes. Safe in development.
+
+---
+
+### `20261213100000_phase10_media_cloudinary`
+
+| Field | Detail |
+|---|---|
+| **Applied** | 2026-12-13 |
+| **Environment** | Aiven PostgreSQL (development / production) |
+| **Prisma command** | `npx prisma migrate deploy` |
+
+**New enum:** `media_purpose` (8 values)
+
+**New table:** `media_records` — stores Cloudinary asset metadata linked to platform resources. Never stores binary data or API secrets.
+
+**Unique constraint:** `media_records.public_id` — prevents duplicate Cloudinary asset records.
+
+**Safe migration:** Adds new enum and table only. No existing data modified.
+
+**Rollback:** Drop `media_records` table and `media_purpose` enum. Destructive — only safe in development.
