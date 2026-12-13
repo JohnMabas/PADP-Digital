@@ -160,6 +160,14 @@ export const PERMISSIONS: PermissionDef[] = [
   { module: 'email_deliveries', action: 'retry',           code: 'email_deliveries.retry',           name: 'Retry email deliveries',         description: 'Trigger manual retry of failed email deliveries' },
 
   // -------------------------------------------------------------------------
+  // USSD Integration — Phase 12
+  // -------------------------------------------------------------------------
+  { module: 'ussd', action: 'view_sessions',       code: 'ussd.view_sessions',       name: 'View USSD sessions',          description: 'View USSD session records and analytics' },
+  { module: 'ussd', action: 'view_registrations',  code: 'ussd.view_registrations',  name: 'View USSD registrations',     description: 'View USSD farmer registration requests' },
+  { module: 'ussd', action: 'review_registration', code: 'ussd.review_registration', name: 'Review USSD registrations',   description: 'Review and approve USSD farmer registration requests' },
+  { module: 'ussd', action: 'admin',               code: 'ussd.admin',               name: 'USSD administration',         description: 'Full USSD administration access' },
+
+  // -------------------------------------------------------------------------
   // AI and Multilingual Services — Phase 11
   // -------------------------------------------------------------------------
   { module: 'ai', action: 'use',                 code: 'ai.use',                 name: 'Use AI features',               description: 'Access AI agricultural and platform assistants' },

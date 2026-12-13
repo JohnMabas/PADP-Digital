@@ -136,7 +136,20 @@ export const env = {
   // -------------------------------------------------------------------------
   // Feature flags
   // -------------------------------------------------------------------------
-  ENABLE_USSD: optionalBoolEnv('ENABLE_USSD', false),
+  // Phase 12 — USSD Integration
+  USSD_ENABLED:                 optionalBoolEnv('USSD_ENABLED', false),
+  ENABLE_USSD:                  optionalBoolEnv('ENABLE_USSD', false), // legacy alias
+  USSD_PROVIDER:                optionalEnv('USSD_PROVIDER', ''),
+  USSD_SERVICE_CODE:            optionalEnv('USSD_SERVICE_CODE', ''),
+  USSD_CALLBACK_SECRET:         optionalEnv('USSD_CALLBACK_SECRET', ''),
+  USSD_CALLBACK_URL:            optionalEnv('USSD_CALLBACK_URL', ''),
+  USSD_SESSION_TIMEOUT_SECONDS: optionalIntEnv('USSD_SESSION_TIMEOUT_SECONDS', 180),
+  USSD_MAX_REQUESTS_PER_SESSION:optionalIntEnv('USSD_MAX_REQUESTS_PER_SESSION', 15),
+  USSD_MAX_INPUT_LENGTH:        optionalIntEnv('USSD_MAX_INPUT_LENGTH', 160),
+  // Africa's Talking — most common Nigerian USSD provider (placeholder)
+  AT_API_KEY:                   optionalEnv('AT_API_KEY', ''),
+  AT_USERNAME:                  optionalEnv('AT_USERNAME', ''),
+  AT_SANDBOX:                   optionalBoolEnv('AT_SANDBOX', true),
   ENABLE_AI_SEARCH: optionalBoolEnv('ENABLE_AI_SEARCH', false),
 
   // -------------------------------------------------------------------------
